@@ -74,21 +74,21 @@ async function main() {
 
   // Generate 10 provider wallets
   const providers = Array.from({ length: 10 }, () => ethers.Wallet.createRandom());
-  const PATIENT_ID = 'patient_001';
+  const PATIENT_ID = 'patient-001';
   const expiresAt  = Math.floor(Date.now() / 1000) + 86400; // 24h
 
   console.log('\n  Setting up test permissions in CGP cache...');
 
   // Cases 1-5: Grant permission
   for (let i = 0; i < 5; i++) {
-    const recordId = `fhir_record_${i + 1}`;
+    const recordId = `fhir-record-${i + 1}`;
     await seedCache(recordId, providers[i].address, true, expiresAt);
     console.log(`  ✓ Granted  case ${i + 1}: record=${recordId} provider=${providers[i].address.slice(0, 10)}...`);
   }
 
   // Cases 6-10: Revoked permission
   for (let i = 5; i < 10; i++) {
-    const recordId = `fhir_record_${i + 1}`;
+    const recordId = `fhir-record-${i + 1}`;
     await seedCache(recordId, providers[i].address, false, 0);
     console.log(`  ✓ Revoked  case ${i + 1}: record=${recordId} provider=${providers[i].address.slice(0, 10)}...`);
   }
@@ -99,7 +99,7 @@ async function main() {
   const results = [];
 
   for (let i = 0; i < 10; i++) {
-    const recordId  = `fhir_record_${i + 1}`;
+    const recordId  = `fhir-record-${i + 1}`;
     const caseLabel = `TC-${String(i + 1).padStart(2, '0')}`;
     const expected  = i < 5 ? 200 : 403;
     const expectedLabel = i < 5 ? 'Granted' : 'Revoked';
