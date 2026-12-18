@@ -1,37 +1,52 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.19;
 
-// Naive baseline: permission checks scattered inside functions
-// No Proxy layer, no single audit point, no access logging
+/**
+ * @title NaiveBaseline (v2)
+ * @notice Comparison contract with the same storage layout and patient
+ *         operations as MedConsent v2, but with permission checks
+ *         scattered across retrieval functions, no gateway registry and
+ *         no access log. getRecordEmergency() models the documented
+ *         pattern of an emergency path that skips the consent check.
+ */
 contract NaiveBaseline {
 
     struct RecordMetadata {
         bytes32 contentHash;
-        string ipfsPointer;
-        string wrappedKey;
-        uint256 createdAt;
-        uint256 updatedAt;
+        string  ipfsPointer;
+        uint64  createdAt;
+        uint64  updatedAt;
+        uint32  keyVersion;
+        bool    exists;
     }
 
     struct Permission {
-        address provider;
-        uint256 expiresAt;
-        bool revoked;
-        bool exists;
+        uint64 expiresAt;
+        uint32 keyVersion;
+        bool   revoked;
+        bool   exists;
     }
 
-    address public patient;
+    address public immutable patient;
 
-    mapping(string => RecordMetadata) private records;
-    mapping(string => mapping(address => Permission)) private permissions;
+    mapping(bytes32 => RecordMetadata)                 private records;
+    mapping(bytes32 => mapping(address => Permission)) private permissions;
+    mapping(bytes32 => mapping(address => bytes))      private wrappedKeys;
 
-    event RecordAdded(string recordId, bytes32 contentHash, uint256 timestamp);
-    event PermissionGranted(string recordId, address provider, uint256 expiresAt, uint256 timestamp);
-    event PermissionRevoked(string recordId, address provider, uint256 timestamp);
-    // NOTE: No AccessLogged event — this is the gap vs MedConsent
+    event RecordAdded(bytes32 indexed recordId, bytes32 contentHash, uint256 timestamp);
+    event PermissionGranted(bytes32 indexed recordId, address indexed provider, uint64 expiresAt, uint32 keyVersion, uint256 timestamp);
+    event PermissionRevoked(bytes32 indexed recordId, address indexed provider, uint256 timestamp);
+    // No AccessLogged event: this is the gap versus MedConsent.
+
+    error NotPatient();
+    error RecordExists();
+    error UnknownRecord();
+    error UnknownPermission();
+    error EmptyKey();
+    error AccessDenied();
 
     modifier onlyPatient() {
-        require(msg.sender == patient, "Only patient can call this");
+        if (msg.sender != patient) revert NotPatient();
         _;
     }
 
@@ -39,68 +54,49 @@ contract NaiveBaseline {
         patient = msg.sender;
     }
 
-    function addRecord(
-        string memory recordId,
-        bytes32 contentHash,
-        string memory ipfsPointer,
-        string memory wrappedKey
-    ) external onlyPatient {
+    function addRecord(bytes32 recordId, bytes32 contentHash, string calldata ipfsPointer) external onlyPatient {
+        if (records[recordId].exists) revert RecordExists();
         records[recordId] = RecordMetadata({
             contentHash: contentHash,
             ipfsPointer: ipfsPointer,
-            wrappedKey: wrappedKey,
-            createdAt: block.timestamp,
-            updatedAt: block.timestamp
+            createdAt:   uint64(block.timestamp),
+            updatedAt:   uint64(block.timestamp),
+            keyVersion:  1,
+            exists:      true
         });
         emit RecordAdded(recordId, contentHash, block.timestamp);
     }
 
-    function grantPermission(
-        string memory recordId,
-        address provider,
-        uint256 durationSeconds
-    ) external onlyPatient {
-        uint256 expiresAt = block.timestamp + durationSeconds;
-        permissions[recordId][provider] = Permission({
-            provider: provider,
-            expiresAt: expiresAt,
-            revoked: false,
-            exists: true
-        });
-        emit PermissionGranted(recordId, provider, expiresAt, block.timestamp);
+    function grantPermission(bytes32 recordId, address provider, uint64 durationSeconds, bytes calldata wrappedKey) external onlyPatient {
+        RecordMetadata storage r = records[recordId];
+        if (!r.exists) revert UnknownRecord();
+        if (wrappedKey.length == 0) revert EmptyKey();
+        uint64 expiresAt = uint64(block.timestamp) + durationSeconds;
+        permissions[recordId][provider] = Permission(expiresAt, r.keyVersion, false, true);
+        wrappedKeys[recordId][provider] = wrappedKey;
+        emit PermissionGranted(recordId, provider, expiresAt, r.keyVersion, block.timestamp);
     }
 
-    function revokePermission(
-        string memory recordId,
-        address provider
-    ) external onlyPatient {
-        require(permissions[recordId][provider].exists, "Permission does not exist");
-        permissions[recordId][provider].revoked = true;
-        permissions[recordId][provider].expiresAt = 0;
+    function revokePermission(bytes32 recordId, address provider) external onlyPatient {
+        Permission storage p = permissions[recordId][provider];
+        if (!p.exists) revert UnknownPermission();
+        p.revoked   = true;
+        p.expiresAt = 0;
+        delete wrappedKeys[recordId][provider];
         emit PermissionRevoked(recordId, provider, block.timestamp);
     }
 
-    // Naive: permission check embedded directly inside retrieval
-    // No logging, no single audit point
-    function getRecord(
-        string memory recordId,
-        address provider
-    ) external view returns (bytes32, string memory, uint256) {
-        // Check scattered inside function — this is the architectural weakness
-        Permission memory p = permissions[recordId][provider];
-        require(p.exists && !p.revoked && block.timestamp <= p.expiresAt, "Access denied");
-        
-        RecordMetadata memory r = records[recordId];
-        return (r.contentHash, r.ipfsPointer, r.createdAt);
+    /// Check embedded in the retrieval function itself.
+    function getRecord(bytes32 recordId, address provider) external view returns (bytes32, string memory) {
+        Permission storage p = permissions[recordId][provider];
+        if (!(p.exists && !p.revoked && block.timestamp <= p.expiresAt)) revert AccessDenied();
+        RecordMetadata storage r = records[recordId];
+        return (r.contentHash, r.ipfsPointer);
     }
 
-    // Second retrieval function — developer forgot to add permission check
-    // This is the security gap the paper describes
-    function getRecordEmergency(
-        string memory recordId
-    ) external view returns (bytes32, string memory) {
-        // No permission check at all — exactly the risk of scattered enforcement
-        RecordMetadata memory r = records[recordId];
+    /// Second retrieval path with the check forgotten: the risk of scattered enforcement.
+    function getRecordEmergency(bytes32 recordId) external view returns (bytes32, string memory) {
+        RecordMetadata storage r = records[recordId];
         return (r.contentHash, r.ipfsPointer);
     }
 }

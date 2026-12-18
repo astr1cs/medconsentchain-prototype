@@ -1,133 +1,186 @@
-// MedConsentChain - Hardhat test suite
-// Tests the permission state machine: grant, check, revoke, deny
+// MedConsentChain v2 - unit tests
+// Gateway registry, permission state machine, per-provider keys, re-keying, audit log.
 
 const { ethers } = require("hardhat");
-const { expect }  = require("chai");
+const { expect } = require("chai");
+const { time }   = require("@nomicfoundation/hardhat-network-helpers");
 
-describe("MedConsent", function () {
-  let medConsent;
-  let patient, provider, stranger;
+const rid  = (s) => ethers.keccak256(ethers.toUtf8Bytes(s));   // FHIR id -> bytes32
+const key  = (s) => ethers.hexlify(ethers.toUtf8Bytes(s));      // stand-in wrapped key
+const reqId = (n) => ethers.zeroPadValue(ethers.toBeHex(n), 32);
 
-  const RECORD_ID    = "rec_001";
-  const CONTENT_HASH = ethers.keccak256(ethers.toUtf8Bytes("patient_data"));
-  const IPFS_PTR     = "ipfs://QmTestHash";
-  const WRAPPED_KEY  = "AES_KEY_WRAPPED_WITH_PROVIDER_PUBKEY";
-  const ONE_HOUR     = 3600;
+describe("MedConsent v2", function () {
+  let mc, patient, gateway, providerA, providerB, stranger;
+
+  const R1 = rid("fhir-record-1");
+  const HASH = ethers.sha256(ethers.toUtf8Bytes("clinical note"));
+  const CID1 = "bafy-cid-v1";
+  const ONE_HOUR = 3600;
 
   beforeEach(async function () {
-    [patient, provider, stranger] = await ethers.getSigners();
-    const Factory = await ethers.getContractFactory("MedConsent", patient);
-    medConsent = await Factory.deploy();
-    await medConsent.waitForDeployment();
+    [patient, gateway, providerA, providerB, stranger] = await ethers.getSigners();
+    mc = await (await ethers.getContractFactory("MedConsent", patient)).deploy();
+    await mc.waitForDeployment();
+    await mc.addGateway(gateway.address);
+    await mc.addRecord(R1, HASH, CID1);
   });
 
-  // ----------------------------------------------------------------
-  // addRecord
-  // ----------------------------------------------------------------
-  describe("addRecord", function () {
-    it("allows patient to add a record and emits RecordAdded", async function () {
-      await expect(
-        medConsent.addRecord(RECORD_ID, CONTENT_HASH, IPFS_PTR, WRAPPED_KEY)
-      ).to.emit(medConsent, "RecordAdded");
+  describe("gateway registry", function () {
+    it("only the patient can add or remove gateways", async function () {
+      await expect(mc.connect(stranger).addGateway(stranger.address))
+        .to.be.revertedWithCustomError(mc, "NotPatient");
+      await expect(mc.connect(stranger).removeGateway(gateway.address))
+        .to.be.revertedWithCustomError(mc, "NotPatient");
     });
 
-    it("reverts when called by non-patient", async function () {
-      await expect(
-        medConsent.connect(provider)
-          .addRecord(RECORD_ID, CONTENT_HASH, IPFS_PTR, WRAPPED_KEY)
-      ).to.be.revertedWith("Only patient can call this");
-    });
-
-    it("stores record retrievable via getRecord", async function () {
-      await medConsent.addRecord(RECORD_ID, CONTENT_HASH, IPFS_PTR, WRAPPED_KEY);
-      const [hash, ptr] = await medConsent.getRecord(RECORD_ID);
-      expect(hash).to.equal(CONTENT_HASH);
-      expect(ptr).to.equal(IPFS_PTR);
+    it("removed gateway can no longer log", async function () {
+      await mc.removeGateway(gateway.address);
+      await expect(mc.connect(gateway).logAccess(R1, providerA.address, reqId(1), false))
+        .to.be.revertedWithCustomError(mc, "NotGateway");
     });
   });
 
-  // ----------------------------------------------------------------
-  // grantPermission
-  // ----------------------------------------------------------------
-  describe("grantPermission", function () {
-    it("emits PermissionGranted and AccessLogged(true) on checkPermission", async function () {
-      await medConsent.addRecord(RECORD_ID, CONTENT_HASH, IPFS_PTR, WRAPPED_KEY);
-      await expect(
-        medConsent.grantPermission(RECORD_ID, provider.address, ONE_HOUR)
-      ).to.emit(medConsent, "PermissionGranted");
-
-      await expect(
-        medConsent.checkPermission(RECORD_ID, provider.address)
-      ).to.emit(medConsent, "AccessLogged");
+  describe("records", function () {
+    it("rejects non-patient writes and duplicate ids", async function () {
+      await expect(mc.connect(stranger).addRecord(rid("x"), HASH, CID1))
+        .to.be.revertedWithCustomError(mc, "NotPatient");
+      await expect(mc.addRecord(R1, HASH, CID1))
+        .to.be.revertedWithCustomError(mc, "RecordExists");
     });
 
-    it("reverts when called by non-patient", async function () {
-      await expect(
-        medConsent.connect(stranger)
-          .grantPermission(RECORD_ID, provider.address, ONE_HOUR)
-      ).to.be.revertedWith("Only patient can call this");
+    it("stores metadata with key version 1", async function () {
+      const [h, cid, kv] = await mc.getRecord(R1);
+      expect(h).to.equal(HASH);
+      expect(cid).to.equal(CID1);
+      expect(kv).to.equal(1n);
     });
   });
 
-  // ----------------------------------------------------------------
-  // revokePermission
-  // ----------------------------------------------------------------
-  describe("revokePermission", function () {
+  describe("grant / revoke", function () {
+    it("grant gives access and stores the provider's wrapped key", async function () {
+      await expect(mc.grantPermission(R1, providerA.address, ONE_HOUR, key("kA")))
+        .to.emit(mc, "PermissionGranted");
+      expect(await mc.hasPermission(R1, providerA.address)).to.equal(true);
+      expect(await mc.getWrappedKey(R1, providerA.address)).to.equal(key("kA"));
+    });
+
+    it("grant requires an existing record and a non-empty key", async function () {
+      await expect(mc.grantPermission(rid("nope"), providerA.address, ONE_HOUR, key("k")))
+        .to.be.revertedWithCustomError(mc, "UnknownRecord");
+      await expect(mc.grantPermission(R1, providerA.address, ONE_HOUR, "0x"))
+        .to.be.revertedWithCustomError(mc, "EmptyKey");
+    });
+
+    it("revoke denies access and deletes the wrapped key", async function () {
+      await mc.grantPermission(R1, providerA.address, ONE_HOUR, key("kA"));
+      await expect(mc.revokePermission(R1, providerA.address)).to.emit(mc, "PermissionRevoked");
+      expect(await mc.hasPermission(R1, providerA.address)).to.equal(false);
+      expect(await mc.getWrappedKey(R1, providerA.address)).to.equal("0x");
+    });
+
+    it("revoke of an unknown permission reverts", async function () {
+      await expect(mc.revokePermission(R1, stranger.address))
+        .to.be.revertedWithCustomError(mc, "UnknownPermission");
+    });
+
+    it("permission expires", async function () {
+      await mc.grantPermission(R1, providerA.address, 60, key("kA"));
+      await time.increase(61);
+      expect(await mc.hasPermission(R1, providerA.address)).to.equal(false);
+    });
+
+    it("re-grant after revoke restores access", async function () {
+      await mc.grantPermission(R1, providerA.address, ONE_HOUR, key("kA"));
+      await mc.revokePermission(R1, providerA.address);
+      await mc.grantPermission(R1, providerA.address, ONE_HOUR, key("kA2"));
+      expect(await mc.hasPermission(R1, providerA.address)).to.equal(true);
+    });
+  });
+
+  describe("re-keying after revocation", function () {
     beforeEach(async function () {
-      await medConsent.addRecord(RECORD_ID, CONTENT_HASH, IPFS_PTR, WRAPPED_KEY);
-      await medConsent.grantPermission(RECORD_ID, provider.address, ONE_HOUR);
+      await mc.grantPermission(R1, providerA.address, ONE_HOUR, key("kA"));
+      await mc.grantPermission(R1, providerB.address, ONE_HOUR, key("kB"));
+      await mc.revokePermission(R1, providerA.address);
     });
 
-    it("emits PermissionRevoked", async function () {
-      await expect(
-        medConsent.revokePermission(RECORD_ID, provider.address)
-      ).to.emit(medConsent, "PermissionRevoked");
+    it("moves the record to a new CID and key version, re-wrapping only for kept providers", async function () {
+      await expect(mc.rotateRecordKey(R1, "bafy-cid-v2", [providerB.address], [key("kB2")]))
+        .to.emit(mc, "RecordRekeyed").withArgs(R1, 2, "bafy-cid-v2", anyUint());
+      const [, cid, kv] = await mc.getRecord(R1);
+      expect(cid).to.equal("bafy-cid-v2");
+      expect(kv).to.equal(2n);
+      expect(await mc.getWrappedKey(R1, providerB.address)).to.equal(key("kB2"));
+      expect(await mc.hasPermission(R1, providerB.address)).to.equal(true);
+      expect(await mc.hasPermission(R1, providerA.address)).to.equal(false);
     });
 
-    it("causes checkPermission to emit AccessLogged after revocation", async function () {
-      await medConsent.revokePermission(RECORD_ID, provider.address);
-      // After revocation, AccessLogged should be emitted (allowed=false)
-      await expect(
-        medConsent.checkPermission(RECORD_ID, provider.address)
-      ).to.emit(medConsent, "AccessLogged");
+    it("cannot re-wrap for a revoked provider", async function () {
+      await expect(mc.rotateRecordKey(R1, "bafy-cid-v2", [providerA.address], [key("x")]))
+        .to.be.revertedWithCustomError(mc, "UnknownPermission");
     });
 
-    it("reverts revoking a non-existent permission", async function () {
-      await expect(
-        medConsent.revokePermission(RECORD_ID, stranger.address)
-      ).to.be.revertedWith("Permission does not exist");
+    it("an unlisted, unrevoked provider loses access until re-granted", async function () {
+      await mc.rotateRecordKey(R1, "bafy-cid-v2", [], []);
+      expect(await mc.hasPermission(R1, providerB.address)).to.equal(false);
     });
 
-    it("reverts when called by non-patient", async function () {
-      await expect(
-        medConsent.connect(provider)
-          .revokePermission(RECORD_ID, provider.address)
-      ).to.be.revertedWith("Only patient can call this");
+    it("rejects mismatched arrays", async function () {
+      await expect(mc.rotateRecordKey(R1, "c", [providerB.address], []))
+        .to.be.revertedWithCustomError(mc, "LengthMismatch");
     });
   });
 
-  // ----------------------------------------------------------------
-  // Audit completeness: exactly one event per operation (RQ2)
-  // ----------------------------------------------------------------
-  describe("Audit completeness (RQ2)", function () {
-    it("produces exactly one event per operation across grant/check/revoke cycle", async function () {
-      await medConsent.addRecord(RECORD_ID, CONTENT_HASH, IPFS_PTR, WRAPPED_KEY);
+  describe("audit log", function () {
+    it("only registered gateways can log; patient and providers cannot", async function () {
+      for (const s of [patient, providerA, stranger]) {
+        await expect(mc.connect(s).logAccess(R1, providerA.address, reqId(1), true))
+          .to.be.revertedWithCustomError(mc, "NotGateway");
+      }
+    });
 
-      const tx1 = await medConsent.grantPermission(RECORD_ID, provider.address, ONE_HOUR);
-      const r1  = await tx1.wait();
-      expect(r1.logs.length).to.equal(1, "grantPermission: expected 1 event");
+    it("records provider, gateway, request id, decision and on-chain state", async function () {
+      await mc.grantPermission(R1, providerA.address, ONE_HOUR, key("kA"));
+      await expect(mc.connect(gateway).logAccess(R1, providerA.address, reqId(7), true))
+        .to.emit(mc, "AccessLogged")
+        .withArgs(R1, providerA.address, gateway.address, reqId(7), true, true, anyUint());
+    });
 
-      const tx2 = await medConsent.checkPermission(RECORD_ID, provider.address);
-      const r2  = await tx2.wait();
-      expect(r2.logs.length).to.equal(1, "checkPermission (allowed): expected 1 event");
+    it("flags a stale-cache allow (allowed=true, onChainAllowed=false)", async function () {
+      await mc.grantPermission(R1, providerA.address, ONE_HOUR, key("kA"));
+      await mc.revokePermission(R1, providerA.address);
+      await expect(mc.connect(gateway).logAccess(R1, providerA.address, reqId(8), true))
+        .to.emit(mc, "AccessLogged")
+        .withArgs(R1, providerA.address, gateway.address, reqId(8), true, false, anyUint());
+    });
 
-      const tx3 = await medConsent.revokePermission(RECORD_ID, provider.address);
-      const r3  = await tx3.wait();
-      expect(r3.logs.length).to.equal(1, "revokePermission: expected 1 event");
+    it("batch logging emits one event per entry", async function () {
+      const n = 5;
+      const tx = await mc.connect(gateway).logAccessBatch(
+        Array(n).fill(R1), Array(n).fill(providerA.address),
+        [...Array(n).keys()].map(reqId), Array(n).fill(false));
+      const rc = await tx.wait();
+      expect(rc.logs.filter((l) => l.fragment?.name === "AccessLogged").length).to.equal(n);
+    });
 
-      const tx4 = await medConsent.checkPermission(RECORD_ID, provider.address);
-      const r4  = await tx4.wait();
-      expect(r4.logs.length).to.equal(1, "checkPermission (denied): expected 1 event");
+    it("hasPermission is a view and emits nothing", async function () {
+      const frag = mc.interface.getFunction("hasPermission");
+      expect(frag.stateMutability).to.equal("view");
+    });
+  });
+
+  describe("NaiveBaseline comparison", function () {
+    it("emergency path returns a record with no permission at all", async function () {
+      const nb = await (await ethers.getContractFactory("NaiveBaseline", patient)).deploy();
+      await nb.addRecord(R1, HASH, CID1);
+      const [h] = await nb.connect(stranger).getRecordEmergency(R1);
+      expect(h).to.equal(HASH);
+      await expect(nb.connect(stranger).getRecord(R1, stranger.address))
+        .to.be.revertedWithCustomError(nb, "AccessDenied");
     });
   });
 });
+
+function anyUint() {
+  return require("@nomicfoundation/hardhat-chai-matchers/withArgs").anyUint;
+}

@@ -1,13 +1,25 @@
 import { HardhatUserConfig } from "hardhat/config";
 import "@nomicfoundation/hardhat-toolbox";
+import * as dotenv from "dotenv";
+dotenv.config();
+
+// Secrets come only from .env (never commit them).
+const SEPOLIA_RPC_URL = process.env.INFURA_URL || "";
+const PRIVATE_KEY     = process.env.PRIVATE_KEY || "";
 
 const config: HardhatUserConfig = {
-  solidity: "0.8.19",
+  solidity: {
+    version: "0.8.19",
+    settings: { optimizer: { enabled: true, runs: 200 } },
+  },
   networks: {
     sepolia: {
-      url: "https://sepolia.infura.io/v3/11144921bfe6409592437c77ce8d7256",
-      accounts: ["0xdacf2ab294ff9f668f436868c24d7812ea9b52bcce692e3db558359e8a6afcaa"],
+      url: SEPOLIA_RPC_URL,
+      accounts: PRIVATE_KEY ? [PRIVATE_KEY] : [],
     },
+  },
+  gasReporter: {
+    enabled: process.env.REPORT_GAS === "true",
   },
 };
 
