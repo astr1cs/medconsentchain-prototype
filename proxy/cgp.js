@@ -96,7 +96,9 @@ class ConsentGatedProxy {
 
   /** Pull and apply all logs up to the current head. */
   async syncOnce() {
-    const head = await this.provider.getBlockNumber();
+    // eth_blockNumber directly: ethers' getBlockNumber() is cached for
+    // several seconds, which would silently delay revocations.
+    const head = Number(await this.provider.send('eth_blockNumber', []));
     let from = this.syncedBlock + 1;
     while (from <= head) {
       const to = Math.min(head, from + this.logChunk - 1);

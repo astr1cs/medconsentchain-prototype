@@ -31,7 +31,7 @@ async function reconcile({ provider, contractAddress, fromBlock = 0, walPath, ga
 
   const iface = new ethers.Interface(ABI);
   const topic = iface.getEvent('AccessLogged').topicHash;
-  const head  = await provider.getBlockNumber();
+  const head  = Number(await provider.send('eth_blockNumber', []));   // uncached
   const onChain = new Map();   // requestId -> [events]
   for (let from = fromBlock; from <= head; from += chunk) {
     const logs = await provider.getLogs({
