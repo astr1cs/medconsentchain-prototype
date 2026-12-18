@@ -1,0 +1,470 @@
+{
+  "experiment": "e7_multi_patient",
+  "at": "2026-12-18T14:00:54.475Z",
+  "summary": {
+    "wallets": 20,
+    "succeeded": 20,
+    "deployGas": {
+      "n": 20,
+      "mean": 10123301,
+      "sd": 0,
+      "min": 10123301,
+      "p50": 10123301,
+      "p95": 10123301,
+      "p99": 10123301,
+      "max": 10123301
+    },
+    "revokeWallMs": {
+      "n": 20,
+      "mean": 14591.3,
+      "sd": 5909.499151455445,
+      "min": 11467,
+      "p50": 11631,
+      "p95": 24483,
+      "p99": 32992,
+      "max": 32992
+    },
+    "revokeBlocks": {
+      "n": 20,
+      "mean": 1.1,
+      "sd": 0.3077935056255462,
+      "min": 1,
+      "p50": 1,
+      "p95": 2,
+      "p99": 2,
+      "max": 2
+    },
+    "addGatewayGas": {
+      "n": 20,
+      "mean": 127548,
+      "sd": 0,
+      "min": 127548,
+      "p50": 127548,
+      "p95": 127548,
+      "p99": 127548,
+      "max": 127548
+    },
+    "addRecordGas": {
+      "n": 20,
+      "mean": 350594.8,
+      "sd": 8.941917844447135,
+      "min": 350569,
+      "p50": 350593,
+      "p95": 350605,
+      "p99": 350605,
+      "max": 350605
+    },
+    "grantGas": {
+      "n": 20,
+      "mean": 686922.8,
+      "sd": 11.199624053840752,
+      "min": 686897,
+      "p50": 686921,
+      "p95": 686933,
+      "p99": 686933,
+      "max": 686933
+    },
+    "logAccessGas": {
+      "n": 20,
+      "mean": 27349.6,
+      "sd": 9.906935369782762,
+      "min": 27319,
+      "p50": 27355,
+      "p95": 27355,
+      "p99": 27355,
+      "max": 27355
+    },
+    "revokeGas": {
+      "n": 20,
+      "mean": 73595.6,
+      "sd": 6.4514380281902195,
+      "min": 73580,
+      "p50": 73599,
+      "p95": 73599,
+      "p99": 73599,
+      "max": 73599
+    }
+  },
+  "raw": [
+    {
+      "wallet": 1,
+      "address": "0x0dff953Ef78FC79F199f9ceC2E24B308dFF11594",
+      "contract": "0x0b20b1355E1784B1373295738d54AEb09CC3D16b",
+      "ok": true,
+      "deployGas": 10123301,
+      "inv01": true,
+      "keyDeleted": true,
+      "lifecycleMs": 97503,
+      "gas": {
+        "addGateway": 127548,
+        "addRecord": 350593,
+        "grant": 686933,
+        "logAccess": 27355,
+        "revoke": 73599
+      },
+      "revokeWallMs": 11752,
+      "revokeBlocks": 1
+    },
+    {
+      "wallet": 2,
+      "address": "0x2903E3E45572776Ed4fd9660Fa46Ca405F1332E5",
+      "contract": "0xA668CEddFbA598aeb8f4743c0FdF025a569D3805",
+      "ok": true,
+      "deployGas": 10123301,
+      "inv01": true,
+      "keyDeleted": true,
+      "lifecycleMs": 92769,
+      "gas": {
+        "addGateway": 127548,
+        "addRecord": 350593,
+        "grant": 686933,
+        "logAccess": 27355,
+        "revoke": 73599
+      },
+      "revokeWallMs": 32992,
+      "revokeBlocks": 2
+    },
+    {
+      "wallet": 3,
+      "address": "0xFE58e32214dEb4790B6aaBb28006D6c43C891808",
+      "contract": "0x4EA9eD3A6C66d5085e93156432E10C5f74B3E655",
+      "ok": true,
+      "deployGas": 10123301,
+      "inv01": true,
+      "keyDeleted": true,
+      "lifecycleMs": 97297,
+      "gas": {
+        "addGateway": 127548,
+        "addRecord": 350593,
+        "grant": 686933,
+        "logAccess": 27355,
+        "revoke": 73599
+      },
+      "revokeWallMs": 11577,
+      "revokeBlocks": 1
+    },
+    {
+      "wallet": 4,
+      "address": "0xA712f19E0A7f017580c5f7A74cb279A093D7873c",
+      "contract": "0x7cd4977b2cD3B6e062ddF3c4A565128F4427F307",
+      "ok": true,
+      "deployGas": 10123301,
+      "inv01": true,
+      "keyDeleted": true,
+      "lifecycleMs": 109909,
+      "gas": {
+        "addGateway": 127548,
+        "addRecord": 350593,
+        "grant": 686921,
+        "logAccess": 27355,
+        "revoke": 73599
+      },
+      "revokeWallMs": 11477,
+      "revokeBlocks": 1
+    },
+    {
+      "wallet": 5,
+      "address": "0xe53c8e825de87dD4B30be7E748014Bf267C808c0",
+      "contract": "0x6A71ED0392e6122d257C2E3432985c17eB771Cca",
+      "ok": true,
+      "deployGas": 10123301,
+      "inv01": true,
+      "keyDeleted": true,
+      "lifecycleMs": 84322,
+      "gas": {
+        "addGateway": 127548,
+        "addRecord": 350593,
+        "grant": 686933,
+        "logAccess": 27355,
+        "revoke": 73599
+      },
+      "revokeWallMs": 15866,
+      "revokeBlocks": 1
+    },
+    {
+      "wallet": 6,
+      "address": "0x152CD8869cEA4654E20951aB0767f9b9fd5B57e1",
+      "contract": "0xD5648CC68c3a4021e5b2f9a8ADc3a0515Dbbbe18",
+      "ok": true,
+      "deployGas": 10123301,
+      "inv01": true,
+      "keyDeleted": true,
+      "lifecycleMs": 79893,
+      "gas": {
+        "addGateway": 127548,
+        "addRecord": 350593,
+        "grant": 686921,
+        "logAccess": 27355,
+        "revoke": 73599
+      },
+      "revokeWallMs": 11467,
+      "revokeBlocks": 1
+    },
+    {
+      "wallet": 7,
+      "address": "0x19381be1501EEd75E577deF7C1Ee761BEFAd8E25",
+      "contract": "0x8bc4B405ad5CD3f8Ead6D8Ee6B86eE60fa0Be725",
+      "ok": true,
+      "deployGas": 10123301,
+      "inv01": true,
+      "keyDeleted": true,
+      "lifecycleMs": 97094,
+      "gas": {
+        "addGateway": 127548,
+        "addRecord": 350569,
+        "grant": 686909,
+        "logAccess": 27331,
+        "revoke": 73580
+      },
+      "revokeWallMs": 11562,
+      "revokeBlocks": 1
+    },
+    {
+      "wallet": 8,
+      "address": "0xd401534D006C77429a6b1De605b7269FD0430637",
+      "contract": "0x0Dce4c68d7141bc8e7FB9d282f6da6Dc7c06Fe8d",
+      "ok": true,
+      "deployGas": 10123301,
+      "inv01": true,
+      "keyDeleted": true,
+      "lifecycleMs": 97166,
+      "gas": {
+        "addGateway": 127548,
+        "addRecord": 350593,
+        "grant": 686933,
+        "logAccess": 27355,
+        "revoke": 73599
+      },
+      "revokeWallMs": 11503,
+      "revokeBlocks": 1
+    },
+    {
+      "wallet": 9,
+      "address": "0xe8964485546aFb60150888B19fa29E293ed417e1",
+      "contract": "0xe91EeE81dF04474A9424eB41d8bC12CE9df5123f",
+      "ok": true,
+      "deployGas": 10123301,
+      "inv01": true,
+      "keyDeleted": true,
+      "lifecycleMs": 97089,
+      "gas": {
+        "addGateway": 127548,
+        "addRecord": 350593,
+        "grant": 686921,
+        "logAccess": 27355,
+        "revoke": 73599
+      },
+      "revokeWallMs": 11488,
+      "revokeBlocks": 1
+    },
+    {
+      "wallet": 10,
+      "address": "0x2D4c588168a2105E092A5F8AF271374d0D989cc8",
+      "contract": "0x16EB535385A9ae4F8c5444D611d87347e687d6d6",
+      "ok": true,
+      "deployGas": 10123301,
+      "inv01": true,
+      "keyDeleted": true,
+      "lifecycleMs": 84683,
+      "gas": {
+        "addGateway": 127548,
+        "addRecord": 350593,
+        "grant": 686933,
+        "logAccess": 27355,
+        "revoke": 73599
+      },
+      "revokeWallMs": 11625,
+      "revokeBlocks": 1
+    },
+    {
+      "wallet": 11,
+      "address": "0x3cB29BE2399Ce17fE278CDcA026811451Be36C83",
+      "contract": "0x2f62eDD625Bf6EDF1624d13f3F0712d1895EF96E",
+      "ok": true,
+      "deployGas": 10123301,
+      "inv01": true,
+      "keyDeleted": true,
+      "lifecycleMs": 84012,
+      "gas": {
+        "addGateway": 127548,
+        "addRecord": 350605,
+        "grant": 686921,
+        "logAccess": 27355,
+        "revoke": 73599
+      },
+      "revokeWallMs": 15846,
+      "revokeBlocks": 1
+    },
+    {
+      "wallet": 12,
+      "address": "0x55D5161Dc3073B0fB5A8C201cd83E1704EA2056a",
+      "contract": "0x5a98871866631a6283F57750b5B46610D89F79D9",
+      "ok": true,
+      "deployGas": 10123301,
+      "inv01": true,
+      "keyDeleted": true,
+      "lifecycleMs": 71807,
+      "gas": {
+        "addGateway": 127548,
+        "addRecord": 350605,
+        "grant": 686921,
+        "logAccess": 27355,
+        "revoke": 73599
+      },
+      "revokeWallMs": 15883,
+      "revokeBlocks": 1
+    },
+    {
+      "wallet": 13,
+      "address": "0x474E985955C0669b95Cc1d7EEE72318366e2CE30",
+      "contract": "0x7ff9495B365E8e3cc83fD0585EB6938073c1F4fd",
+      "ok": true,
+      "deployGas": 10123301,
+      "inv01": true,
+      "keyDeleted": true,
+      "lifecycleMs": 81011,
+      "gas": {
+        "addGateway": 127548,
+        "addRecord": 350605,
+        "grant": 686933,
+        "logAccess": 27355,
+        "revoke": 73599
+      },
+      "revokeWallMs": 11631,
+      "revokeBlocks": 1
+    },
+    {
+      "wallet": 14,
+      "address": "0x972Ad6cd2099067d872bD25D1f5Ad0D6A421D1A6",
+      "contract": "0x63F2483830207B5ba5B27fCd3FDCB0BfE40cf9B1",
+      "ok": true,
+      "deployGas": 10123301,
+      "inv01": true,
+      "keyDeleted": true,
+      "lifecycleMs": 71632,
+      "gas": {
+        "addGateway": 127548,
+        "addRecord": 350593,
+        "grant": 686909,
+        "logAccess": 27343,
+        "revoke": 73589
+      },
+      "revokeWallMs": 11632,
+      "revokeBlocks": 1
+    },
+    {
+      "wallet": 15,
+      "address": "0x5a4A06E70f77d0e44Ec19Bac49Ef64f91E0Aa6DB",
+      "contract": "0x9778D8335a42eA098ba4D7b4EDB5D61B9a22106E",
+      "ok": true,
+      "deployGas": 10123301,
+      "inv01": true,
+      "keyDeleted": true,
+      "lifecycleMs": 84017,
+      "gas": {
+        "addGateway": 127548,
+        "addRecord": 350581,
+        "grant": 686909,
+        "logAccess": 27319,
+        "revoke": 73580
+      },
+      "revokeWallMs": 24483,
+      "revokeBlocks": 2
+    },
+    {
+      "wallet": 16,
+      "address": "0xE748D497825542B153B701F1B1B4052d12b3FCcC",
+      "contract": "0x1677721C816B47FaC2B80c630279aDE2450C48A4",
+      "ok": true,
+      "deployGas": 10123301,
+      "inv01": true,
+      "keyDeleted": true,
+      "lifecycleMs": 84423,
+      "gas": {
+        "addGateway": 127548,
+        "addRecord": 350605,
+        "grant": 686933,
+        "logAccess": 27343,
+        "revoke": 73599
+      },
+      "revokeWallMs": 11561,
+      "revokeBlocks": 1
+    },
+    {
+      "wallet": 17,
+      "address": "0xBE7db4f840a8fA1e0Dee7B8B7C9F77a2c09A5401",
+      "contract": "0xEA872C2D8Ce29fF9bCa9ffF6F86B410430912e52",
+      "ok": true,
+      "deployGas": 10123301,
+      "inv01": true,
+      "keyDeleted": true,
+      "lifecycleMs": 96822,
+      "gas": {
+        "addGateway": 127548,
+        "addRecord": 350593,
+        "grant": 686921,
+        "logAccess": 27355,
+        "revoke": 73599
+      },
+      "revokeWallMs": 11618,
+      "revokeBlocks": 1
+    },
+    {
+      "wallet": 18,
+      "address": "0x7ee06deC6B4298d52c7161c8BA4df1F6e3C94A4e",
+      "contract": "0xb4F5f1dA5a9d2feb164c36299eA3fd271848AF17",
+      "ok": true,
+      "deployGas": 10123301,
+      "inv01": true,
+      "keyDeleted": true,
+      "lifecycleMs": 71469,
+      "gas": {
+        "addGateway": 127548,
+        "addRecord": 350605,
+        "grant": 686933,
+        "logAccess": 27355,
+        "revoke": 73599
+      },
+      "revokeWallMs": 11678,
+      "revokeBlocks": 1
+    },
+    {
+      "wallet": 19,
+      "address": "0xCD3153A76a0EF9f7321c3331F6129DfbDfFCA526",
+      "contract": "0xD74657A0a2060684e3d4da5DdA01f384FBC3BBAb",
+      "ok": true,
+      "deployGas": 10123301,
+      "inv01": true,
+      "keyDeleted": true,
+      "lifecycleMs": 110070,
+      "gas": {
+        "addGateway": 127548,
+        "addRecord": 350605,
+        "grant": 686909,
+        "logAccess": 27343,
+        "revoke": 73589
+      },
+      "revokeWallMs": 24414,
+      "revokeBlocks": 1
+    },
+    {
+      "wallet": 20,
+      "address": "0x831909909392385234DFAa836e2BE9a5415be3AE",
+      "contract": "0xF318A1B4B41f5A725e71ad972aF1f58E7eea2d1b",
+      "ok": true,
+      "deployGas": 10123301,
+      "inv01": true,
+      "keyDeleted": true,
+      "lifecycleMs": 72488,
+      "gas": {
+        "addGateway": 127548,
+        "addRecord": 350593,
+        "grant": 686897,
+        "logAccess": 27343,
+        "revoke": 73589
+      },
+      "revokeWallMs": 11771,
+      "revokeBlocks": 1
+    }
+  ]
+}

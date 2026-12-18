@@ -102,6 +102,9 @@ class ConsentGatedProxy {
     let from = this.syncedBlock + 1;
     while (from <= head) {
       const to = Math.min(head, from + this.logChunk - 1);
+      // Only advance past blocks the node can actually serve: a load-balanced
+      // RPC may route getLogs to a node that is behind and return too little.
+      if (!(await this.provider.getBlock(to))) break;
       const logs = await this.provider.getLogs({
         address: this.contractAddress, fromBlock: from, toBlock: to,
       });
@@ -118,11 +121,10 @@ class ConsentGatedProxy {
       this.syncedBlock = to;
       from = to + 1;
     }
-    if (head >= this.syncedBlock) {
-      const b = await this.provider.getBlock(head);
-      this.syncedBlock   = head;
-      this.syncedBlockTs = b.timestamp;
-    }
+    if (this.syncedBlock < head) return this.syncedBlock;   // node behind: not fresh, retry next poll
+    const b = await this.provider.getBlock(head);
+    if (!b) return this.syncedBlock;
+    this.syncedBlockTs = b.timestamp;
     this.lastHeadSyncAt = Date.now();
     return head;
   }

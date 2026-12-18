@@ -64,7 +64,7 @@ async function main() {
       const prov = ethers.Wallet.createRandom();
 
       const tg = Date.now();
-      const grc = await (await mc.grantPermission(recordId, prov.address, 3600, C.WRAPPED)).wait(1);
+      const grc = await (await L.sendWithRetry(() => mc.grantPermission(recordId, prov.address, 3600, C.WRAPPED))).wait(1);
       const granted = await pollUntil(200, prov, dom);
       const grantedAt = C.grantedAtFrom(mc, grc);
 
@@ -76,7 +76,7 @@ async function main() {
         if (r.status !== 202) throw new Error(`intent rejected: ${JSON.stringify(r.body)}`);
         intentMs = Date.now() - t0;
       }
-      const tx = await mc.revokePermission(recordId, prov.address);
+      const tx = await L.sendWithRetry(() => mc.revokePermission(recordId, prov.address));
       const denied = pollUntil(403, prov, dom);
       const rc = await tx.wait(1);
       const tIncl = Date.now();

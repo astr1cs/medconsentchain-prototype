@@ -43,24 +43,24 @@ export interface NaiveBaselineInterface extends Interface {
 
   encodeFunctionData(
     functionFragment: "addRecord",
-    values: [string, BytesLike, string, string]
+    values: [BytesLike, BytesLike, string]
   ): string;
   encodeFunctionData(
     functionFragment: "getRecord",
-    values: [string, AddressLike]
+    values: [BytesLike, AddressLike]
   ): string;
   encodeFunctionData(
     functionFragment: "getRecordEmergency",
-    values: [string]
+    values: [BytesLike]
   ): string;
   encodeFunctionData(
     functionFragment: "grantPermission",
-    values: [string, AddressLike, BigNumberish]
+    values: [BytesLike, AddressLike, BigNumberish, BytesLike]
   ): string;
   encodeFunctionData(functionFragment: "patient", values?: undefined): string;
   encodeFunctionData(
     functionFragment: "revokePermission",
-    values: [string, AddressLike]
+    values: [BytesLike, AddressLike]
   ): string;
 
   decodeFunctionResult(functionFragment: "addRecord", data: BytesLike): Result;
@@ -82,21 +82,24 @@ export interface NaiveBaselineInterface extends Interface {
 
 export namespace PermissionGrantedEvent {
   export type InputTuple = [
-    recordId: string,
+    recordId: BytesLike,
     provider: AddressLike,
     expiresAt: BigNumberish,
+    keyVersion: BigNumberish,
     timestamp: BigNumberish
   ];
   export type OutputTuple = [
     recordId: string,
     provider: string,
     expiresAt: bigint,
+    keyVersion: bigint,
     timestamp: bigint
   ];
   export interface OutputObject {
     recordId: string;
     provider: string;
     expiresAt: bigint;
+    keyVersion: bigint;
     timestamp: bigint;
   }
   export type Event = TypedContractEvent<InputTuple, OutputTuple, OutputObject>;
@@ -107,7 +110,7 @@ export namespace PermissionGrantedEvent {
 
 export namespace PermissionRevokedEvent {
   export type InputTuple = [
-    recordId: string,
+    recordId: BytesLike,
     provider: AddressLike,
     timestamp: BigNumberish
   ];
@@ -129,7 +132,7 @@ export namespace PermissionRevokedEvent {
 
 export namespace RecordAddedEvent {
   export type InputTuple = [
-    recordId: string,
+    recordId: BytesLike,
     contentHash: BytesLike,
     timestamp: BigNumberish
   ];
@@ -193,30 +196,30 @@ export interface NaiveBaseline extends BaseContract {
   ): Promise<this>;
 
   addRecord: TypedContractMethod<
-    [
-      recordId: string,
-      contentHash: BytesLike,
-      ipfsPointer: string,
-      wrappedKey: string
-    ],
+    [recordId: BytesLike, contentHash: BytesLike, ipfsPointer: string],
     [void],
     "nonpayable"
   >;
 
   getRecord: TypedContractMethod<
-    [recordId: string, provider: AddressLike],
-    [[string, string, bigint]],
+    [recordId: BytesLike, provider: AddressLike],
+    [[string, string]],
     "view"
   >;
 
   getRecordEmergency: TypedContractMethod<
-    [recordId: string],
+    [recordId: BytesLike],
     [[string, string]],
     "view"
   >;
 
   grantPermission: TypedContractMethod<
-    [recordId: string, provider: AddressLike, durationSeconds: BigNumberish],
+    [
+      recordId: BytesLike,
+      provider: AddressLike,
+      durationSeconds: BigNumberish,
+      wrappedKey: BytesLike
+    ],
     [void],
     "nonpayable"
   >;
@@ -224,7 +227,7 @@ export interface NaiveBaseline extends BaseContract {
   patient: TypedContractMethod<[], [string], "view">;
 
   revokePermission: TypedContractMethod<
-    [recordId: string, provider: AddressLike],
+    [recordId: BytesLike, provider: AddressLike],
     [void],
     "nonpayable"
   >;
@@ -236,29 +239,29 @@ export interface NaiveBaseline extends BaseContract {
   getFunction(
     nameOrSignature: "addRecord"
   ): TypedContractMethod<
-    [
-      recordId: string,
-      contentHash: BytesLike,
-      ipfsPointer: string,
-      wrappedKey: string
-    ],
+    [recordId: BytesLike, contentHash: BytesLike, ipfsPointer: string],
     [void],
     "nonpayable"
   >;
   getFunction(
     nameOrSignature: "getRecord"
   ): TypedContractMethod<
-    [recordId: string, provider: AddressLike],
-    [[string, string, bigint]],
+    [recordId: BytesLike, provider: AddressLike],
+    [[string, string]],
     "view"
   >;
   getFunction(
     nameOrSignature: "getRecordEmergency"
-  ): TypedContractMethod<[recordId: string], [[string, string]], "view">;
+  ): TypedContractMethod<[recordId: BytesLike], [[string, string]], "view">;
   getFunction(
     nameOrSignature: "grantPermission"
   ): TypedContractMethod<
-    [recordId: string, provider: AddressLike, durationSeconds: BigNumberish],
+    [
+      recordId: BytesLike,
+      provider: AddressLike,
+      durationSeconds: BigNumberish,
+      wrappedKey: BytesLike
+    ],
     [void],
     "nonpayable"
   >;
@@ -268,7 +271,7 @@ export interface NaiveBaseline extends BaseContract {
   getFunction(
     nameOrSignature: "revokePermission"
   ): TypedContractMethod<
-    [recordId: string, provider: AddressLike],
+    [recordId: BytesLike, provider: AddressLike],
     [void],
     "nonpayable"
   >;
@@ -296,7 +299,7 @@ export interface NaiveBaseline extends BaseContract {
   >;
 
   filters: {
-    "PermissionGranted(string,address,uint256,uint256)": TypedContractEvent<
+    "PermissionGranted(bytes32,address,uint64,uint32,uint256)": TypedContractEvent<
       PermissionGrantedEvent.InputTuple,
       PermissionGrantedEvent.OutputTuple,
       PermissionGrantedEvent.OutputObject
@@ -307,7 +310,7 @@ export interface NaiveBaseline extends BaseContract {
       PermissionGrantedEvent.OutputObject
     >;
 
-    "PermissionRevoked(string,address,uint256)": TypedContractEvent<
+    "PermissionRevoked(bytes32,address,uint256)": TypedContractEvent<
       PermissionRevokedEvent.InputTuple,
       PermissionRevokedEvent.OutputTuple,
       PermissionRevokedEvent.OutputObject
@@ -318,7 +321,7 @@ export interface NaiveBaseline extends BaseContract {
       PermissionRevokedEvent.OutputObject
     >;
 
-    "RecordAdded(string,bytes32,uint256)": TypedContractEvent<
+    "RecordAdded(bytes32,bytes32,uint256)": TypedContractEvent<
       RecordAddedEvent.InputTuple,
       RecordAddedEvent.OutputTuple,
       RecordAddedEvent.OutputObject

@@ -3,6 +3,10 @@
 All commands run from the project folder in **cmd** on Windows, except tests (`npm run test:docker`).
 Results go to `results/v2/<experiment>.json`.
 
+**Shortcut:** `node experiments\setup_wallets.js`, fund the printed patient address, then
+`experiments\run_all.cmd` runs everything below in order (resumable; log in `results\v2\run_all.log`).
+The parameters it uses are the ones reported in the paper.
+
 ## 0. One-time setup
 1. `.env` (see `.env.example`): `RPC_URL`/`INFURA_URL`, `PRIVATE_KEY` (patient), `GATEWAY_PRIVATE_KEY` (gateway). Fund both on Sepolia.
 2. `npm run test:docker`  (compiles to `artifacts/` and runs the 59 tests)

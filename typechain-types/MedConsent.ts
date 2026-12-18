@@ -26,75 +26,179 @@ import type {
 export interface MedConsentInterface extends Interface {
   getFunction(
     nameOrSignature:
+      | "addGateway"
       | "addRecord"
-      | "checkPermission"
+      | "getPermission"
       | "getRecord"
+      | "getWrappedKey"
       | "grantPermission"
+      | "hasPermission"
+      | "isGateway"
+      | "logAccess"
+      | "logAccessBatch"
       | "patient"
+      | "removeGateway"
       | "revokePermission"
+      | "rotateRecordKey"
   ): FunctionFragment;
 
   getEvent(
     nameOrSignatureOrTopic:
       | "AccessLogged"
+      | "GatewayAdded"
+      | "GatewayRemoved"
       | "PermissionGranted"
       | "PermissionRevoked"
       | "RecordAdded"
+      | "RecordRekeyed"
   ): EventFragment;
 
   encodeFunctionData(
-    functionFragment: "addRecord",
-    values: [string, BytesLike, string, string]
+    functionFragment: "addGateway",
+    values: [AddressLike]
   ): string;
   encodeFunctionData(
-    functionFragment: "checkPermission",
-    values: [string, AddressLike]
+    functionFragment: "addRecord",
+    values: [BytesLike, BytesLike, string]
   ): string;
-  encodeFunctionData(functionFragment: "getRecord", values: [string]): string;
+  encodeFunctionData(
+    functionFragment: "getPermission",
+    values: [BytesLike, AddressLike]
+  ): string;
+  encodeFunctionData(
+    functionFragment: "getRecord",
+    values: [BytesLike]
+  ): string;
+  encodeFunctionData(
+    functionFragment: "getWrappedKey",
+    values: [BytesLike, AddressLike]
+  ): string;
   encodeFunctionData(
     functionFragment: "grantPermission",
-    values: [string, AddressLike, BigNumberish]
+    values: [BytesLike, AddressLike, BigNumberish, BytesLike]
+  ): string;
+  encodeFunctionData(
+    functionFragment: "hasPermission",
+    values: [BytesLike, AddressLike]
+  ): string;
+  encodeFunctionData(
+    functionFragment: "isGateway",
+    values: [AddressLike]
+  ): string;
+  encodeFunctionData(
+    functionFragment: "logAccess",
+    values: [BytesLike, AddressLike, BytesLike, boolean]
+  ): string;
+  encodeFunctionData(
+    functionFragment: "logAccessBatch",
+    values: [BytesLike[], AddressLike[], BytesLike[], boolean[]]
   ): string;
   encodeFunctionData(functionFragment: "patient", values?: undefined): string;
   encodeFunctionData(
+    functionFragment: "removeGateway",
+    values: [AddressLike]
+  ): string;
+  encodeFunctionData(
     functionFragment: "revokePermission",
-    values: [string, AddressLike]
+    values: [BytesLike, AddressLike]
+  ): string;
+  encodeFunctionData(
+    functionFragment: "rotateRecordKey",
+    values: [BytesLike, string, AddressLike[], BytesLike[]]
   ): string;
 
+  decodeFunctionResult(functionFragment: "addGateway", data: BytesLike): Result;
   decodeFunctionResult(functionFragment: "addRecord", data: BytesLike): Result;
   decodeFunctionResult(
-    functionFragment: "checkPermission",
+    functionFragment: "getPermission",
     data: BytesLike
   ): Result;
   decodeFunctionResult(functionFragment: "getRecord", data: BytesLike): Result;
   decodeFunctionResult(
+    functionFragment: "getWrappedKey",
+    data: BytesLike
+  ): Result;
+  decodeFunctionResult(
     functionFragment: "grantPermission",
+    data: BytesLike
+  ): Result;
+  decodeFunctionResult(
+    functionFragment: "hasPermission",
+    data: BytesLike
+  ): Result;
+  decodeFunctionResult(functionFragment: "isGateway", data: BytesLike): Result;
+  decodeFunctionResult(functionFragment: "logAccess", data: BytesLike): Result;
+  decodeFunctionResult(
+    functionFragment: "logAccessBatch",
     data: BytesLike
   ): Result;
   decodeFunctionResult(functionFragment: "patient", data: BytesLike): Result;
   decodeFunctionResult(
+    functionFragment: "removeGateway",
+    data: BytesLike
+  ): Result;
+  decodeFunctionResult(
     functionFragment: "revokePermission",
+    data: BytesLike
+  ): Result;
+  decodeFunctionResult(
+    functionFragment: "rotateRecordKey",
     data: BytesLike
   ): Result;
 }
 
 export namespace AccessLoggedEvent {
   export type InputTuple = [
-    recordId: string,
+    recordId: BytesLike,
     provider: AddressLike,
+    gateway: AddressLike,
+    requestId: BytesLike,
     allowed: boolean,
+    onChainAllowed: boolean,
     timestamp: BigNumberish
   ];
   export type OutputTuple = [
     recordId: string,
     provider: string,
+    gateway: string,
+    requestId: string,
     allowed: boolean,
+    onChainAllowed: boolean,
     timestamp: bigint
   ];
   export interface OutputObject {
     recordId: string;
     provider: string;
+    gateway: string;
+    requestId: string;
     allowed: boolean;
+    onChainAllowed: boolean;
+    timestamp: bigint;
+  }
+  export type Event = TypedContractEvent<InputTuple, OutputTuple, OutputObject>;
+  export type Filter = TypedDeferredTopicFilter<Event>;
+  export type Log = TypedEventLog<Event>;
+  export type LogDescription = TypedLogDescription<Event>;
+}
+
+export namespace GatewayAddedEvent {
+  export type InputTuple = [gateway: AddressLike, timestamp: BigNumberish];
+  export type OutputTuple = [gateway: string, timestamp: bigint];
+  export interface OutputObject {
+    gateway: string;
+    timestamp: bigint;
+  }
+  export type Event = TypedContractEvent<InputTuple, OutputTuple, OutputObject>;
+  export type Filter = TypedDeferredTopicFilter<Event>;
+  export type Log = TypedEventLog<Event>;
+  export type LogDescription = TypedLogDescription<Event>;
+}
+
+export namespace GatewayRemovedEvent {
+  export type InputTuple = [gateway: AddressLike, timestamp: BigNumberish];
+  export type OutputTuple = [gateway: string, timestamp: bigint];
+  export interface OutputObject {
+    gateway: string;
     timestamp: bigint;
   }
   export type Event = TypedContractEvent<InputTuple, OutputTuple, OutputObject>;
@@ -105,21 +209,24 @@ export namespace AccessLoggedEvent {
 
 export namespace PermissionGrantedEvent {
   export type InputTuple = [
-    recordId: string,
+    recordId: BytesLike,
     provider: AddressLike,
     expiresAt: BigNumberish,
+    keyVersion: BigNumberish,
     timestamp: BigNumberish
   ];
   export type OutputTuple = [
     recordId: string,
     provider: string,
     expiresAt: bigint,
+    keyVersion: bigint,
     timestamp: bigint
   ];
   export interface OutputObject {
     recordId: string;
     provider: string;
     expiresAt: bigint;
+    keyVersion: bigint;
     timestamp: bigint;
   }
   export type Event = TypedContractEvent<InputTuple, OutputTuple, OutputObject>;
@@ -130,7 +237,7 @@ export namespace PermissionGrantedEvent {
 
 export namespace PermissionRevokedEvent {
   export type InputTuple = [
-    recordId: string,
+    recordId: BytesLike,
     provider: AddressLike,
     timestamp: BigNumberish
   ];
@@ -152,7 +259,7 @@ export namespace PermissionRevokedEvent {
 
 export namespace RecordAddedEvent {
   export type InputTuple = [
-    recordId: string,
+    recordId: BytesLike,
     contentHash: BytesLike,
     timestamp: BigNumberish
   ];
@@ -164,6 +271,31 @@ export namespace RecordAddedEvent {
   export interface OutputObject {
     recordId: string;
     contentHash: string;
+    timestamp: bigint;
+  }
+  export type Event = TypedContractEvent<InputTuple, OutputTuple, OutputObject>;
+  export type Filter = TypedDeferredTopicFilter<Event>;
+  export type Log = TypedEventLog<Event>;
+  export type LogDescription = TypedLogDescription<Event>;
+}
+
+export namespace RecordRekeyedEvent {
+  export type InputTuple = [
+    recordId: BytesLike,
+    keyVersion: BigNumberish,
+    ipfsPointer: string,
+    timestamp: BigNumberish
+  ];
+  export type OutputTuple = [
+    recordId: string,
+    keyVersion: bigint,
+    ipfsPointer: string,
+    timestamp: bigint
+  ];
+  export interface OutputObject {
+    recordId: string;
+    keyVersion: bigint;
+    ipfsPointer: string;
     timestamp: bigint;
   }
   export type Event = TypedContractEvent<InputTuple, OutputTuple, OutputObject>;
@@ -215,39 +347,108 @@ export interface MedConsent extends BaseContract {
     event?: TCEvent
   ): Promise<this>;
 
+  addGateway: TypedContractMethod<[gateway: AddressLike], [void], "nonpayable">;
+
   addRecord: TypedContractMethod<
+    [recordId: BytesLike, contentHash: BytesLike, ipfsPointer: string],
+    [void],
+    "nonpayable"
+  >;
+
+  getPermission: TypedContractMethod<
+    [recordId: BytesLike, provider: AddressLike],
     [
-      recordId: string,
-      contentHash: BytesLike,
-      ipfsPointer: string,
-      wrappedKey: string
+      [bigint, bigint, boolean, boolean] & {
+        expiresAt: bigint;
+        keyVersion: bigint;
+        revoked: boolean;
+        exists: boolean;
+      }
+    ],
+    "view"
+  >;
+
+  getRecord: TypedContractMethod<
+    [recordId: BytesLike],
+    [
+      [string, string, bigint, bigint] & {
+        contentHash: string;
+        ipfsPointer: string;
+        keyVersion: bigint;
+        updatedAt: bigint;
+      }
+    ],
+    "view"
+  >;
+
+  getWrappedKey: TypedContractMethod<
+    [recordId: BytesLike, provider: AddressLike],
+    [string],
+    "view"
+  >;
+
+  grantPermission: TypedContractMethod<
+    [
+      recordId: BytesLike,
+      provider: AddressLike,
+      durationSeconds: BigNumberish,
+      wrappedKey: BytesLike
     ],
     [void],
     "nonpayable"
   >;
 
-  checkPermission: TypedContractMethod<
-    [recordId: string, provider: AddressLike],
+  hasPermission: TypedContractMethod<
+    [recordId: BytesLike, provider: AddressLike],
     [boolean],
-    "nonpayable"
-  >;
-
-  getRecord: TypedContractMethod<
-    [recordId: string],
-    [[string, string, bigint]],
     "view"
   >;
 
-  grantPermission: TypedContractMethod<
-    [recordId: string, provider: AddressLike, durationSeconds: BigNumberish],
+  isGateway: TypedContractMethod<[arg0: AddressLike], [boolean], "view">;
+
+  logAccess: TypedContractMethod<
+    [
+      recordId: BytesLike,
+      provider: AddressLike,
+      requestId: BytesLike,
+      allowed: boolean
+    ],
+    [void],
+    "nonpayable"
+  >;
+
+  logAccessBatch: TypedContractMethod<
+    [
+      recordIds: BytesLike[],
+      providers: AddressLike[],
+      requestIds: BytesLike[],
+      allowed: boolean[]
+    ],
     [void],
     "nonpayable"
   >;
 
   patient: TypedContractMethod<[], [string], "view">;
 
+  removeGateway: TypedContractMethod<
+    [gateway: AddressLike],
+    [void],
+    "nonpayable"
+  >;
+
   revokePermission: TypedContractMethod<
-    [recordId: string, provider: AddressLike],
+    [recordId: BytesLike, provider: AddressLike],
+    [void],
+    "nonpayable"
+  >;
+
+  rotateRecordKey: TypedContractMethod<
+    [
+      recordId: BytesLike,
+      newIpfsPointer: string,
+      keepProviders: AddressLike[],
+      newWrappedKeys: BytesLike[]
+    ],
     [void],
     "nonpayable"
   >;
@@ -257,35 +458,93 @@ export interface MedConsent extends BaseContract {
   ): T;
 
   getFunction(
+    nameOrSignature: "addGateway"
+  ): TypedContractMethod<[gateway: AddressLike], [void], "nonpayable">;
+  getFunction(
     nameOrSignature: "addRecord"
   ): TypedContractMethod<
-    [
-      recordId: string,
-      contentHash: BytesLike,
-      ipfsPointer: string,
-      wrappedKey: string
-    ],
+    [recordId: BytesLike, contentHash: BytesLike, ipfsPointer: string],
     [void],
     "nonpayable"
   >;
   getFunction(
-    nameOrSignature: "checkPermission"
+    nameOrSignature: "getPermission"
   ): TypedContractMethod<
-    [recordId: string, provider: AddressLike],
-    [boolean],
-    "nonpayable"
+    [recordId: BytesLike, provider: AddressLike],
+    [
+      [bigint, bigint, boolean, boolean] & {
+        expiresAt: bigint;
+        keyVersion: bigint;
+        revoked: boolean;
+        exists: boolean;
+      }
+    ],
+    "view"
   >;
   getFunction(
     nameOrSignature: "getRecord"
   ): TypedContractMethod<
-    [recordId: string],
-    [[string, string, bigint]],
+    [recordId: BytesLike],
+    [
+      [string, string, bigint, bigint] & {
+        contentHash: string;
+        ipfsPointer: string;
+        keyVersion: bigint;
+        updatedAt: bigint;
+      }
+    ],
+    "view"
+  >;
+  getFunction(
+    nameOrSignature: "getWrappedKey"
+  ): TypedContractMethod<
+    [recordId: BytesLike, provider: AddressLike],
+    [string],
     "view"
   >;
   getFunction(
     nameOrSignature: "grantPermission"
   ): TypedContractMethod<
-    [recordId: string, provider: AddressLike, durationSeconds: BigNumberish],
+    [
+      recordId: BytesLike,
+      provider: AddressLike,
+      durationSeconds: BigNumberish,
+      wrappedKey: BytesLike
+    ],
+    [void],
+    "nonpayable"
+  >;
+  getFunction(
+    nameOrSignature: "hasPermission"
+  ): TypedContractMethod<
+    [recordId: BytesLike, provider: AddressLike],
+    [boolean],
+    "view"
+  >;
+  getFunction(
+    nameOrSignature: "isGateway"
+  ): TypedContractMethod<[arg0: AddressLike], [boolean], "view">;
+  getFunction(
+    nameOrSignature: "logAccess"
+  ): TypedContractMethod<
+    [
+      recordId: BytesLike,
+      provider: AddressLike,
+      requestId: BytesLike,
+      allowed: boolean
+    ],
+    [void],
+    "nonpayable"
+  >;
+  getFunction(
+    nameOrSignature: "logAccessBatch"
+  ): TypedContractMethod<
+    [
+      recordIds: BytesLike[],
+      providers: AddressLike[],
+      requestIds: BytesLike[],
+      allowed: boolean[]
+    ],
     [void],
     "nonpayable"
   >;
@@ -293,9 +552,24 @@ export interface MedConsent extends BaseContract {
     nameOrSignature: "patient"
   ): TypedContractMethod<[], [string], "view">;
   getFunction(
+    nameOrSignature: "removeGateway"
+  ): TypedContractMethod<[gateway: AddressLike], [void], "nonpayable">;
+  getFunction(
     nameOrSignature: "revokePermission"
   ): TypedContractMethod<
-    [recordId: string, provider: AddressLike],
+    [recordId: BytesLike, provider: AddressLike],
+    [void],
+    "nonpayable"
+  >;
+  getFunction(
+    nameOrSignature: "rotateRecordKey"
+  ): TypedContractMethod<
+    [
+      recordId: BytesLike,
+      newIpfsPointer: string,
+      keepProviders: AddressLike[],
+      newWrappedKeys: BytesLike[]
+    ],
     [void],
     "nonpayable"
   >;
@@ -306,6 +580,20 @@ export interface MedConsent extends BaseContract {
     AccessLoggedEvent.InputTuple,
     AccessLoggedEvent.OutputTuple,
     AccessLoggedEvent.OutputObject
+  >;
+  getEvent(
+    key: "GatewayAdded"
+  ): TypedContractEvent<
+    GatewayAddedEvent.InputTuple,
+    GatewayAddedEvent.OutputTuple,
+    GatewayAddedEvent.OutputObject
+  >;
+  getEvent(
+    key: "GatewayRemoved"
+  ): TypedContractEvent<
+    GatewayRemovedEvent.InputTuple,
+    GatewayRemovedEvent.OutputTuple,
+    GatewayRemovedEvent.OutputObject
   >;
   getEvent(
     key: "PermissionGranted"
@@ -328,9 +616,16 @@ export interface MedConsent extends BaseContract {
     RecordAddedEvent.OutputTuple,
     RecordAddedEvent.OutputObject
   >;
+  getEvent(
+    key: "RecordRekeyed"
+  ): TypedContractEvent<
+    RecordRekeyedEvent.InputTuple,
+    RecordRekeyedEvent.OutputTuple,
+    RecordRekeyedEvent.OutputObject
+  >;
 
   filters: {
-    "AccessLogged(string,address,bool,uint256)": TypedContractEvent<
+    "AccessLogged(bytes32,address,address,bytes32,bool,bool,uint256)": TypedContractEvent<
       AccessLoggedEvent.InputTuple,
       AccessLoggedEvent.OutputTuple,
       AccessLoggedEvent.OutputObject
@@ -341,7 +636,29 @@ export interface MedConsent extends BaseContract {
       AccessLoggedEvent.OutputObject
     >;
 
-    "PermissionGranted(string,address,uint256,uint256)": TypedContractEvent<
+    "GatewayAdded(address,uint256)": TypedContractEvent<
+      GatewayAddedEvent.InputTuple,
+      GatewayAddedEvent.OutputTuple,
+      GatewayAddedEvent.OutputObject
+    >;
+    GatewayAdded: TypedContractEvent<
+      GatewayAddedEvent.InputTuple,
+      GatewayAddedEvent.OutputTuple,
+      GatewayAddedEvent.OutputObject
+    >;
+
+    "GatewayRemoved(address,uint256)": TypedContractEvent<
+      GatewayRemovedEvent.InputTuple,
+      GatewayRemovedEvent.OutputTuple,
+      GatewayRemovedEvent.OutputObject
+    >;
+    GatewayRemoved: TypedContractEvent<
+      GatewayRemovedEvent.InputTuple,
+      GatewayRemovedEvent.OutputTuple,
+      GatewayRemovedEvent.OutputObject
+    >;
+
+    "PermissionGranted(bytes32,address,uint64,uint32,uint256)": TypedContractEvent<
       PermissionGrantedEvent.InputTuple,
       PermissionGrantedEvent.OutputTuple,
       PermissionGrantedEvent.OutputObject
@@ -352,7 +669,7 @@ export interface MedConsent extends BaseContract {
       PermissionGrantedEvent.OutputObject
     >;
 
-    "PermissionRevoked(string,address,uint256)": TypedContractEvent<
+    "PermissionRevoked(bytes32,address,uint256)": TypedContractEvent<
       PermissionRevokedEvent.InputTuple,
       PermissionRevokedEvent.OutputTuple,
       PermissionRevokedEvent.OutputObject
@@ -363,7 +680,7 @@ export interface MedConsent extends BaseContract {
       PermissionRevokedEvent.OutputObject
     >;
 
-    "RecordAdded(string,bytes32,uint256)": TypedContractEvent<
+    "RecordAdded(bytes32,bytes32,uint256)": TypedContractEvent<
       RecordAddedEvent.InputTuple,
       RecordAddedEvent.OutputTuple,
       RecordAddedEvent.OutputObject
@@ -372,6 +689,17 @@ export interface MedConsent extends BaseContract {
       RecordAddedEvent.InputTuple,
       RecordAddedEvent.OutputTuple,
       RecordAddedEvent.OutputObject
+    >;
+
+    "RecordRekeyed(bytes32,uint32,string,uint256)": TypedContractEvent<
+      RecordRekeyedEvent.InputTuple,
+      RecordRekeyedEvent.OutputTuple,
+      RecordRekeyedEvent.OutputObject
+    >;
+    RecordRekeyed: TypedContractEvent<
+      RecordRekeyedEvent.InputTuple,
+      RecordRekeyedEvent.OutputTuple,
+      RecordRekeyedEvent.OutputObject
     >;
   };
 }

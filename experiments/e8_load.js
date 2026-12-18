@@ -35,7 +35,7 @@ async function main() {
 
   const granted = ethers.Wallet.createRandom();
   const denied  = ethers.Wallet.createRandom();
-  const rc = await (await mc.grantPermission(recordId, granted.address, 7200, C.WRAPPED)).wait(1);
+  const rc = await (await L.sendWithRetry(() => mc.grantPermission(recordId, granted.address, 7200, C.WRAPPED))).wait(1);
   await C.waitSynced(rc.blockNumber);
 
   const out = {};

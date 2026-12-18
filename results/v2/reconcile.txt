@@ -1,0 +1,12 @@
+{
+  "served": 1414,
+  "loggedOnChain": 864,
+  "completeness": 0.611032531824611,
+  "missing": 550,
+  "mismatched": 0,
+  "duplicates": 0,
+  "staleAllows": 333,
+  "unknownOnChain": 464
+}
+
+Audit completeness: 61.10% (864/1414)

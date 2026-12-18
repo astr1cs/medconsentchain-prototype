@@ -1,0 +1,13 @@
+{
+  "experiment": "deployment",
+  "at": "2026-12-18T12:00:49.591Z",
+  "chainId": 11155111,
+  "patient": "0x55e563CF34128041617050f9Da2cBdd9593b7091",
+  "gateway": "0x01F091C43495651d2DB3943d5960E78949256556",
+  "medConsent": "0x2D0fd334595197B58a98D27301B07b825370f5AA",
+  "MedConsentDeployGas": 10123301,
+  "deployBlock": 12362650,
+  "naiveBaseline": "0x61B5c37a1AABD47903EA8c6A719310775Ab0bE34",
+  "NaiveBaselineDeployGas": 5415793,
+  "addGatewayGas": 127548
+}

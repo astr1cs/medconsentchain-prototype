@@ -6,10 +6,10 @@
  * grants, logs one access through the gateway key, revokes, and checks
  * hasPermission() == false on-chain (INV-01) and the wrapped key is deleted.
  *
- * Wallets: node multi_wallet/step1_generate_wallets.js
- *          node multi_wallet/step2_fund_wallets.js   (funds from PRIVATE_KEY)
+ * Wallets are created and funded from the patient wallet on first run and
+ * kept in wallets/patient_wallets_v2.json (git-ignored folder).
  *
- *   node experiments/e7_multi_patient.js
+ *   node experiments/e7_multi_patient.js --wallets=20 --fund=0.001
  */
 
 'use strict';
@@ -21,11 +21,32 @@ const L = require('./lib');
 const { encryptRecord, wrapKey } = require('../proxy/crypto');
 const { newRequestId } = require('../proxy/eip712');
 
+async function prepareWallets(p, funder, file, n, fundEth) {
+  let list = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : [];
+  for (let i = list.length; i < n; i++) {
+    const w = ethers.Wallet.createRandom();
+    list.push({ index: i + 1, address: w.address, privateKey: w.privateKey, funded: false });
+  }
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const save = () => fs.writeFileSync(file, JSON.stringify(list, null, 2));
+  save();
+  for (const w of list.slice(0, n)) {
+    if (w.funded) continue;
+    const tx = await funder.sendTransaction({ to: w.address, value: ethers.parseEther(fundEth) });
+    await tx.wait(1);
+    w.funded = true;
+    save();
+    console.log(`funded wallet ${w.index} with ${fundEth} ETH`);
+  }
+  return list.slice(0, n);
+}
+
 async function main() {
   const p = L.provider();
-  const { gateway } = L.wallets(p);
-  const file = path.join(L.ROOT, 'wallets', 'patient_wallets.json');
-  const list = JSON.parse(fs.readFileSync(file, 'utf8')).filter((w) => w.funded);
+  const { patient, gateway } = L.wallets(p);
+  const file = path.join(L.ROOT, 'wallets', 'patient_wallets_v2.json');
+  const list = (await prepareWallets(p, patient, file,
+    Number(L.arg('wallets', '20')), L.arg('fund', '0.001'))).filter((w) => w.funded);
   const a = L.artifact('MedConsent');
 
   const rows = [];

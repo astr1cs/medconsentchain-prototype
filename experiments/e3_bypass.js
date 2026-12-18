@@ -63,9 +63,9 @@ async function main() {
     // patient publishes version 1 and grants A and B
     const v1 = encryptRecord(plaintext);
     const cid1 = store.put(v1.ciphertext);
-    await (await mc.addRecord(recordId, v1.contentHash, cid1)).wait(1);
-    await (await mc.grantPermission(recordId, A.address, 3600, wrapKey(A.signingKey.publicKey, v1.key))).wait(1);
-    await (await mc.grantPermission(recordId, B.address, 3600, wrapKey(B.signingKey.publicKey, v1.key))).wait(1);
+    await (await L.sendWithRetry(() => mc.addRecord(recordId, v1.contentHash, cid1))).wait(1);
+    await (await L.sendWithRetry(() => mc.grantPermission(recordId, A.address, 3600, wrapKey(A.signingKey.publicKey, v1.key)))).wait(1);
+    await (await L.sendWithRetry(() => mc.grantPermission(recordId, B.address, 3600, wrapKey(B.signingKey.publicKey, v1.key)))).wait(1);
 
     // A legitimately reads and keeps the key and CID
     const aKey = unwrapKey(A.privateKey, await mc.getWrappedKey(recordId, A.address));
@@ -73,7 +73,7 @@ async function main() {
     const legit = tryDecrypt(aKey, store.get(aCid));
 
     // revoke A
-    await (await mc.revokePermission(recordId, A.address)).wait(1);
+    await (await L.sendWithRetry(() => mc.revokePermission(recordId, A.address))).wait(1);
     const b1 = tryDecrypt(aKey, store.get(aCid));
 
     // re-key: new content key, new ciphertext/CID, re-wrap only for B, unpin old CID

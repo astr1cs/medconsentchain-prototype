@@ -1,0 +1,451 @@
+{
+  "experiment": "e2_revocation",
+  "at": "2026-12-18T15:36:39.858Z",
+  "trials": 15,
+  "pollMs": 500,
+  "modes": [
+    "chain",
+    "intent"
+  ],
+  "summary": {
+    "chain": {
+      "revokeToFirst403Ms": {
+        "n": 15,
+        "mean": 13906,
+        "sd": 5051.785766298035,
+        "min": 9639,
+        "p50": 11880,
+        "p95": 23926,
+        "p99": 23926,
+        "max": 23926
+      },
+      "revokeToInclusionMs": {
+        "n": 15,
+        "mean": 14553.266666666666,
+        "sd": 5241.682288113598,
+        "min": 11344,
+        "p50": 11442,
+        "p95": 24367,
+        "p99": 24367,
+        "max": 24367
+      },
+      "grantToFirst200Ms": {
+        "n": 15,
+        "mean": 14851.6,
+        "sd": 5266.907547535434,
+        "min": 11281,
+        "p50": 11995,
+        "p95": 24205,
+        "p99": 24205,
+        "max": 24205
+      },
+      "revokeToFinalizedMs": {
+        "n": 2,
+        "mean": 1111457.5,
+        "sd": 9699.383717535873,
+        "min": 1104599,
+        "p50": 1104599,
+        "p95": 1118316,
+        "p99": 1118316,
+        "max": 1118316
+      }
+    },
+    "intent": {
+      "revokeToFirst403Ms": {
+        "n": 15,
+        "mean": 1986.1333333333334,
+        "sd": 44.514631088580096,
+        "min": 1936,
+        "p50": 1969,
+        "p95": 2085,
+        "p99": 2085,
+        "max": 2085
+      },
+      "revokeToInclusionMs": {
+        "n": 15,
+        "mean": 17051.4,
+        "sd": 10451.140756600962,
+        "min": 11262,
+        "p50": 11398,
+        "p95": 49933,
+        "p99": 49933,
+        "max": 49933
+      },
+      "grantToFirst200Ms": {
+        "n": 15,
+        "mean": 11186.266666666666,
+        "sd": 1341.619302328702,
+        "min": 7166,
+        "p50": 11499,
+        "p95": 12111,
+        "p99": 12111,
+        "max": 12111
+      },
+      "revokeToFinalizedMs": {
+        "n": 0
+      }
+    }
+  },
+  "raw": [
+    {
+      "trial": 1,
+      "mode": "chain",
+      "grantToFirst200Ms": 11587,
+      "revokeToFirst403Ms": 9844,
+      "denyReason": "revoked",
+      "revokeToInclusionMs": 11599,
+      "inclusionToFirst403Ms": -1755,
+      "intentPostMs": null,
+      "revokeToFinalizedMs": 1104599,
+      "revokeBlock": 12363417
+    },
+    {
+      "trial": 1,
+      "mode": "intent",
+      "grantToFirst200Ms": 8931,
+      "revokeToFirst403Ms": 1969,
+      "denyReason": "revoke-intent",
+      "revokeToInclusionMs": 11331,
+      "inclusionToFirst403Ms": -9362,
+      "intentPostMs": 25,
+      "revokeToFinalizedMs": null,
+      "revokeBlock": 12363507
+    },
+    {
+      "trial": 2,
+      "mode": "chain",
+      "grantToFirst200Ms": 24202,
+      "revokeToFirst403Ms": 11951,
+      "denyReason": "revoked",
+      "revokeToInclusionMs": 11385,
+      "inclusionToFirst403Ms": 566,
+      "intentPostMs": null,
+      "revokeToFinalizedMs": 1118316,
+      "revokeBlock": 12363510
+    },
+    {
+      "trial": 2,
+      "mode": "intent",
+      "grantToFirst200Ms": 11394,
+      "revokeToFirst403Ms": 1947,
+      "denyReason": "revoke-intent",
+      "revokeToInclusionMs": 11289,
+      "inclusionToFirst403Ms": -9342,
+      "intentPostMs": 8,
+      "revokeToFinalizedMs": null,
+      "revokeBlock": 12363596
+    },
+    {
+      "trial": 3,
+      "mode": "chain",
+      "grantToFirst200Ms": 24205,
+      "revokeToFirst403Ms": 10869,
+      "denyReason": "revoked",
+      "revokeToInclusionMs": 11442,
+      "inclusionToFirst403Ms": -573,
+      "intentPostMs": null,
+      "revokeToFinalizedMs": null,
+      "revokeBlock": 12363598
+    },
+    {
+      "trial": 3,
+      "mode": "intent",
+      "grantToFirst200Ms": 11414,
+      "revokeToFirst403Ms": 2085,
+      "denyReason": "revoke-intent",
+      "revokeToInclusionMs": 49933,
+      "inclusionToFirst403Ms": -47848,
+      "intentPostMs": 8,
+      "revokeToFinalizedMs": null,
+      "revokeBlock": 12363602
+    },
+    {
+      "trial": 4,
+      "mode": "chain",
+      "grantToFirst200Ms": 24192,
+      "revokeToFirst403Ms": 10149,
+      "denyReason": "revoked",
+      "revokeToInclusionMs": 11407,
+      "inclusionToFirst403Ms": -1258,
+      "intentPostMs": null,
+      "revokeToFinalizedMs": null,
+      "revokeBlock": 12363605
+    },
+    {
+      "trial": 4,
+      "mode": "intent",
+      "grantToFirst200Ms": 11523,
+      "revokeToFirst403Ms": 1959,
+      "denyReason": "revoke-intent",
+      "revokeToInclusionMs": 11336,
+      "inclusionToFirst403Ms": -9377,
+      "intentPostMs": 7,
+      "revokeToFinalizedMs": null,
+      "revokeBlock": 12363607
+    },
+    {
+      "trial": 5,
+      "mode": "chain",
+      "grantToFirst200Ms": 11919,
+      "revokeToFirst403Ms": 11812,
+      "denyReason": "revoked",
+      "revokeToInclusionMs": 11372,
+      "inclusionToFirst403Ms": 440,
+      "intentPostMs": null,
+      "revokeToFinalizedMs": null,
+      "revokeBlock": 12363609
+    },
+    {
+      "trial": 5,
+      "mode": "intent",
+      "grantToFirst200Ms": 12111,
+      "revokeToFirst403Ms": 2031,
+      "denyReason": "revoke-intent",
+      "revokeToInclusionMs": 11397,
+      "inclusionToFirst403Ms": -9366,
+      "intentPostMs": 7,
+      "revokeToFinalizedMs": null,
+      "revokeBlock": 12363611
+    },
+    {
+      "trial": 6,
+      "mode": "chain",
+      "grantToFirst200Ms": 12381,
+      "revokeToFirst403Ms": 15020,
+      "denyReason": "revoked",
+      "revokeToInclusionMs": 15575,
+      "inclusionToFirst403Ms": -555,
+      "intentPostMs": null,
+      "revokeToFinalizedMs": null,
+      "revokeBlock": 12363613
+    },
+    {
+      "trial": 6,
+      "mode": "intent",
+      "grantToFirst200Ms": 7166,
+      "revokeToFirst403Ms": 1983,
+      "denyReason": "revoke-intent",
+      "revokeToInclusionMs": 15673,
+      "inclusionToFirst403Ms": -13690,
+      "intentPostMs": 6,
+      "revokeToFinalizedMs": null,
+      "revokeBlock": 12363615
+    },
+    {
+      "trial": 7,
+      "mode": "chain",
+      "grantToFirst200Ms": 19852,
+      "revokeToFirst403Ms": 12381,
+      "denyReason": "revoked",
+      "revokeToInclusionMs": 15673,
+      "inclusionToFirst403Ms": -3292,
+      "intentPostMs": null,
+      "revokeToFinalizedMs": null,
+      "revokeBlock": 12363618
+    },
+    {
+      "trial": 7,
+      "mode": "intent",
+      "grantToFirst200Ms": 11499,
+      "revokeToFirst403Ms": 2033,
+      "denyReason": "revoke-intent",
+      "revokeToInclusionMs": 24194,
+      "inclusionToFirst403Ms": -22161,
+      "intentPostMs": 5,
+      "revokeToFinalizedMs": null,
+      "revokeBlock": 12363620
+    },
+    {
+      "trial": 8,
+      "mode": "chain",
+      "grantToFirst200Ms": 11391,
+      "revokeToFirst403Ms": 22171,
+      "denyReason": "revoked",
+      "revokeToInclusionMs": 24201,
+      "inclusionToFirst403Ms": -2030,
+      "intentPostMs": null,
+      "revokeToFinalizedMs": null,
+      "revokeBlock": 12363623
+    },
+    {
+      "trial": 8,
+      "mode": "intent",
+      "grantToFirst200Ms": 11364,
+      "revokeToFirst403Ms": 1948,
+      "denyReason": "revoke-intent",
+      "revokeToInclusionMs": 11262,
+      "inclusionToFirst403Ms": -9314,
+      "intentPostMs": 8,
+      "revokeToFinalizedMs": null,
+      "revokeBlock": 12363625
+    },
+    {
+      "trial": 9,
+      "mode": "chain",
+      "grantToFirst200Ms": 11504,
+      "revokeToFirst403Ms": 11282,
+      "denyReason": "revoked",
+      "revokeToInclusionMs": 11344,
+      "inclusionToFirst403Ms": -62,
+      "intentPostMs": null,
+      "revokeToFinalizedMs": null,
+      "revokeBlock": 12363627
+    },
+    {
+      "trial": 9,
+      "mode": "intent",
+      "grantToFirst200Ms": 11894,
+      "revokeToFirst403Ms": 1952,
+      "denyReason": "revoke-intent",
+      "revokeToInclusionMs": 15553,
+      "inclusionToFirst403Ms": -13601,
+      "intentPostMs": 7,
+      "revokeToFinalizedMs": null,
+      "revokeBlock": 12363629
+    },
+    {
+      "trial": 10,
+      "mode": "chain",
+      "grantToFirst200Ms": 11281,
+      "revokeToFirst403Ms": 9639,
+      "denyReason": "revoked",
+      "revokeToInclusionMs": 11375,
+      "inclusionToFirst403Ms": -1736,
+      "intentPostMs": null,
+      "revokeToFinalizedMs": null,
+      "revokeBlock": 12363631
+    },
+    {
+      "trial": 10,
+      "mode": "intent",
+      "grantToFirst200Ms": 11464,
+      "revokeToFirst403Ms": 1954,
+      "denyReason": "revoke-intent",
+      "revokeToInclusionMs": 24181,
+      "inclusionToFirst403Ms": -22227,
+      "intentPostMs": 7,
+      "revokeToFinalizedMs": null,
+      "revokeBlock": 12363633
+    },
+    {
+      "trial": 11,
+      "mode": "chain",
+      "grantToFirst200Ms": 11408,
+      "revokeToFirst403Ms": 11318,
+      "denyReason": "revoked",
+      "revokeToInclusionMs": 11398,
+      "inclusionToFirst403Ms": -80,
+      "intentPostMs": null,
+      "revokeToFinalizedMs": null,
+      "revokeBlock": 12363635
+    },
+    {
+      "trial": 11,
+      "mode": "intent",
+      "grantToFirst200Ms": 11956,
+      "revokeToFirst403Ms": 1949,
+      "denyReason": "revoke-intent",
+      "revokeToInclusionMs": 11327,
+      "inclusionToFirst403Ms": -9378,
+      "intentPostMs": 9,
+      "revokeToFinalizedMs": null,
+      "revokeBlock": 12363637
+    },
+    {
+      "trial": 12,
+      "mode": "chain",
+      "grantToFirst200Ms": 12425,
+      "revokeToFirst403Ms": 23859,
+      "denyReason": "revoked",
+      "revokeToInclusionMs": 24367,
+      "inclusionToFirst403Ms": -508,
+      "intentPostMs": null,
+      "revokeToFinalizedMs": null,
+      "revokeBlock": 12363639
+    },
+    {
+      "trial": 12,
+      "mode": "intent",
+      "grantToFirst200Ms": 11361,
+      "revokeToFirst403Ms": 1936,
+      "denyReason": "revoke-intent",
+      "revokeToInclusionMs": 24083,
+      "inclusionToFirst403Ms": -22147,
+      "intentPostMs": 6,
+      "revokeToFinalizedMs": null,
+      "revokeBlock": 12363641
+    },
+    {
+      "trial": 13,
+      "mode": "chain",
+      "grantToFirst200Ms": 11983,
+      "revokeToFirst403Ms": 12489,
+      "denyReason": "revoked",
+      "revokeToInclusionMs": 11481,
+      "inclusionToFirst403Ms": 1008,
+      "intentPostMs": null,
+      "revokeToFinalizedMs": null,
+      "revokeBlock": 12363643
+    },
+    {
+      "trial": 13,
+      "mode": "intent",
+      "grantToFirst200Ms": 11885,
+      "revokeToFirst403Ms": 2005,
+      "denyReason": "revoke-intent",
+      "revokeToInclusionMs": 11430,
+      "inclusionToFirst403Ms": -9425,
+      "intentPostMs": 6,
+      "revokeToFinalizedMs": null,
+      "revokeBlock": 12363645
+    },
+    {
+      "trial": 14,
+      "mode": "chain",
+      "grantToFirst200Ms": 12449,
+      "revokeToFirst403Ms": 11880,
+      "denyReason": "revoked",
+      "revokeToInclusionMs": 11394,
+      "inclusionToFirst403Ms": 486,
+      "intentPostMs": null,
+      "revokeToFinalizedMs": null,
+      "revokeBlock": 12363647
+    },
+    {
+      "trial": 14,
+      "mode": "intent",
+      "grantToFirst200Ms": 11876,
+      "revokeToFirst403Ms": 2042,
+      "denyReason": "revoke-intent",
+      "revokeToInclusionMs": 11398,
+      "inclusionToFirst403Ms": -9356,
+      "intentPostMs": 8,
+      "revokeToFinalizedMs": null,
+      "revokeBlock": 12363649
+    },
+    {
+      "trial": 15,
+      "mode": "chain",
+      "grantToFirst200Ms": 11995,
+      "revokeToFirst403Ms": 23926,
+      "denyReason": "revoked",
+      "revokeToInclusionMs": 24286,
+      "inclusionToFirst403Ms": -360,
+      "intentPostMs": null,
+      "revokeToFinalizedMs": null,
+      "revokeBlock": 12363652
+    },
+    {
+      "trial": 15,
+      "mode": "intent",
+      "grantToFirst200Ms": 11956,
+      "revokeToFirst403Ms": 1999,
+      "denyReason": "revoke-intent",
+      "revokeToInclusionMs": 11384,
+      "inclusionToFirst403Ms": -9385,
+      "intentPostMs": 7,
+      "revokeToFinalizedMs": null,
+      "revokeBlock": 12363654
+    }
+  ]
+}

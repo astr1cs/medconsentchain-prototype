@@ -1,0 +1,22 @@
+{
+  "experiment": "e4_audit_faults",
+  "at": "2026-12-18T13:25:02.708Z",
+  "summary": {
+    "requests": 200,
+    "statuses": {
+      "200": 133,
+      "403": 67
+    },
+    "failRate": 0.3,
+    "injectedFailures": 10,
+    "crashes": 3,
+    "entriesPendingAtCrashes": 228,
+    "served": 200,
+    "loggedOnChain": 200,
+    "completeness": 1,
+    "missing": 0,
+    "duplicates": 0,
+    "mismatched": 0,
+    "staleAllows": 0
+  }
+}

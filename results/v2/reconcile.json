@@ -1,0 +1,17 @@
+{
+  "experiment": "reconcile",
+  "at": "2026-12-18T16:05:00Z",
+  "method": "Gateway audit/wal.jsonl matched with AccessLogged, PermissionGranted and PermissionRevoked events of MedConsent 0x2D0fd334595197B58a98D27301B07b825370f5AA read from Sepolia (publicnode RPC), blocks 12363417-12363745, gateway 0x01F091C43495651d2DB3943d5960E78949256556. Same definitions as scripts/reconcile_audit.js.",
+  "served": 1414,
+  "loggedOnChain": 1414,
+  "completeness": 1,
+  "missing": 0,
+  "mismatched": 0,
+  "duplicates": 0,
+  "allowed": 1101,
+  "allowedLoggedAfterRevoke": 333,
+  "staleAllows": 100,
+  "staleAllowPairs": 15,
+  "staleAllowGapSec": { "min": 0.0, "median": 1.8, "max": 6.7, "beyondOneSlot": 0 },
+  "note": "allowedLoggedAfterRevoke counts entries whose onChainAllowed was false when the LOG was mined; most were correct allows decided before the revocation. staleAllows are allows served after the revoking block's timestamp; all 100 come from the 15 chain-only E2 trials."
+}

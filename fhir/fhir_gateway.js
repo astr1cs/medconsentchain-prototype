@@ -141,7 +141,18 @@ function createGateway({ cgp, audit, hospitals, fetchImpl = fetch }) {
   return app;
 }
 
+function deploymentFallback() {
+  // experiments/deploy.js writes results/v2/deployment.json; use it if .env has no address
+  const f = require('path').join(__dirname, '..', 'results', 'v2', 'deployment.json');
+  if (!process.env.CONTRACT_ADDRESS && require('fs').existsSync(f)) {
+    const d = JSON.parse(require('fs').readFileSync(f, 'utf8'));
+    process.env.CONTRACT_ADDRESS = d.medConsent;
+    process.env.DEPLOY_BLOCK = String(d.deployBlock);
+  }
+}
+
 async function main() {
+  deploymentFallback();
   const need = ['RPC_URL', 'GATEWAY_PRIVATE_KEY', 'CONTRACT_ADDRESS'];
   const missing = need.filter((k) => !process.env[k]);
   if (missing.length) {

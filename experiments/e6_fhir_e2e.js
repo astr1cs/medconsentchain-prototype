@@ -37,7 +37,7 @@ async function main() {
   const stranger = ethers.Wallet.createRandom();
 
   async function chain(fn) {
-    const rc = await (await fn()).wait(1);
+    const rc = await (await L.sendWithRetry(fn)).wait(1);
     await C.waitSynced(rc.blockNumber);
     return rc;
   }

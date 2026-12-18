@@ -91,10 +91,27 @@ async function headBlock(p) {
   return Number(await p.send('eth_blockNumber', []));   // uncached, unlike getBlockNumber()
 }
 
+/**
+ * Send with retry: RPC providers that load-balance across nodes can answer
+ * eth_estimateGas from a node one block behind, which reverts (e.g.
+ * UnknownRecord right after addRecord). Retry a few times before failing.
+ */
+async function sendWithRetry(sendFn, tries = 6) {
+  for (let i = 1; ; i++) {
+    try {
+      return await sendFn();
+    } catch (e) {
+      const lag = e.code === 'CALL_EXCEPTION' && e.action === 'estimateGas';
+      if (!lag || i >= tries) throw e;
+      await sleep(2000 * i);
+    }
+  }
+}
+
 async function timedTx(sendFn, p) {
   const submitBlock = await headBlock(p);
   const t0 = Date.now();
-  const tx = await sendFn();
+  const tx = await sendWithRetry(sendFn);
   const rc = await tx.wait(1);
   const t1 = Date.now();
   return {
@@ -111,4 +128,4 @@ function fmt(s, unit = '', d = 2) {
   return `mean ${f(s.mean)}${unit} sd ${f(s.sd)} p50 ${f(s.p50)} p95 ${f(s.p95)} p99 ${f(s.p99)} (n=${s.n})`;
 }
 
-module.exports = { ROOT, RESULTS, env, arg, provider, wallets, managed, headBlock, artifact, contract, deployment, stats, save, timedTx, sleep, fmt };
+module.exports = { ROOT, RESULTS, env, arg, provider, wallets, managed, headBlock, sendWithRetry, artifact, contract, deployment, stats, save, timedTx, sleep, fmt };

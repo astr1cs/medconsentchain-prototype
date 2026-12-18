@@ -1,0 +1,1822 @@
+==== run started 18/12/2026 17:59:05.18 ==== 
+Sepolia gas price: 0.000 gwei
+patient 0x55e563CF34128041617050f9Da2cBdd9593b7091  0.05 ETH
+gateway 0x01F091C43495651d2DB3943d5960E78949256556  0.0 ETH
+sent 0.008 ETH patient -> gateway (0xd3e83e510cb321f473cfdbbd18309db52e05a1dddc5da41301f308cce9c15f91)
+
+> medconsentchain-prototype@1.0.0 test:docker
+> docker run --rm -v "%cd%:/app" -v /app/node_modules -w /app node:22 sh -c "npm ci --no-audit --no-fund && npx hardhat test"
+
+npm warn deprecated lodash.isequal@4.5.0: This package is deprecated. Use require('node:util').isDeepStrictEqual instead.
+npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+npm warn deprecated glob@7.2.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+npm warn deprecated uuid@8.3.2: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+npm warn deprecated glob@7.1.7: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+npm warn deprecated glob@5.0.15: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+npm warn deprecated glob@8.1.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+
+added 649 packages in 18s
+npm notice
+npm notice New major version of npm available! 10.9.9 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+
+  MedConsent v2
+    gateway registry
+      ✔ only the patient can add or remove gateways
+      ✔ removed gateway can no longer log
+    records
+      ✔ rejects non-patient writes and duplicate ids
+      ✔ stores metadata with key version 1
+    grant / revoke
+      ✔ grant gives access and stores the provider's wrapped key
+      ✔ grant requires an existing record and a non-empty key
+      ✔ revoke denies access and deletes the wrapped key
+      ✔ revoke of an unknown permission reverts
+      ✔ permission expires
+      ✔ re-grant after revoke restores access
+    re-keying after revocation
+      ✔ moves the record to a new CID and key version, re-wrapping only for kept providers
+      ✔ cannot re-wrap for a revoked provider
+      ✔ an unlisted, unrevoked provider loses access until re-granted
+      ✔ rejects mismatched arrays
+    audit log
+      ✔ only registered gateways can log; patient and providers cannot
+      ✔ records provider, gateway, request id, decision and on-chain state
+      ✔ flags a stale-cache allow (allowed=true, onChainAllowed=false)
+      ✔ batch logging emits one event per entry
+      ✔ hasPermission is a view and emits nothing
+    NaiveBaseline comparison
+      ✔ emergency path returns a record with no permission at all
+
+  CGP invariants (randomised sequences)
+    ✔ sequence 1/20 (seed 1000) holds INV-01..06 (1031ms)
+    ✔ sequence 2/20 (seed 1001) holds INV-01..06 (1006ms)
+    ✔ sequence 3/20 (seed 1002) holds INV-01..06 (967ms)
+    ✔ sequence 4/20 (seed 1003) holds INV-01..06 (1073ms)
+    ✔ sequence 5/20 (seed 1004) holds INV-01..06 (1013ms)
+    ✔ sequence 6/20 (seed 1005) holds INV-01..06 (1111ms)
+    ✔ sequence 7/20 (seed 1006) holds INV-01..06 (1013ms)
+    ✔ sequence 8/20 (seed 1007) holds INV-01..06 (1029ms)
+    ✔ sequence 9/20 (seed 1008) holds INV-01..06 (1106ms)
+    ✔ sequence 10/20 (seed 1009) holds INV-01..06 (1051ms)
+    ✔ sequence 11/20 (seed 1010) holds INV-01..06 (1118ms)
+    ✔ sequence 12/20 (seed 1011) holds INV-01..06 (1079ms)
+    ✔ sequence 13/20 (seed 1012) holds INV-01..06 (1099ms)
+    ✔ sequence 14/20 (seed 1013) holds INV-01..06 (933ms)
+    ✔ sequence 15/20 (seed 1014) holds INV-01..06 (961ms)
+    ✔ sequence 16/20 (seed 1015) holds INV-01..06 (1177ms)
+    ✔ sequence 17/20 (seed 1016) holds INV-01..06 (1064ms)
+    ✔ sequence 18/20 (seed 1017) holds INV-01..06 (947ms)
+    ✔ sequence 19/20 (seed 1018) holds INV-01..06 (845ms)
+    ✔ sequence 20/20 (seed 1019) holds INV-01..06 (1005ms)
+
+    Invariant run: 20 sequences, 1000 random steps, 9000 state checks, 230 audit logs verified
+
+  Consent-Gated Proxy v2
+    chain-driven cache (no seeding)
+      ✔ grant, then on-chain revoke, reaches the cache through sync
+      ✔ per-provider isolation: revoking A leaves B granted
+      ✔ expiry is enforced from synced chain time
+      ✔ re-key without a provider removes its access (stale key version)
+      ✔ a fresh proxy rebuilds full state from logs (restart safety)
+    fail-closed behaviour
+      ✔ denies everything when sync is stale (partition), recovers after sync (270ms)
+      ✔ denies everything once the gateway is removed from the contract
+    signed revoke intents
+      ✔ patient intent denies immediately, before any transaction (54ms)
+      ✔ intent signed by anyone other than the patient is rejected
+      ✔ a later on-chain re-grant clears the intent; replaying the old intent is refused
+    provider authentication
+      ✔ accepts a valid signed request, rejects impersonation, replay and stale timestamps
+    write-ahead audit queue
+      ✔ logs every decision on-chain; reconciliation reports 100% with real requestIds (164ms)
+      ✔ crash before flush: a restarted queue recovers and logs every pending entry (46ms)
+      ✔ RPC failure keeps entries pending and a later flush delivers them
+      ✔ a stale-cache allow is visible on-chain (allowed=true, onChainAllowed=false)
+    HTTP gateway (two hospitals, stub FHIR backends)
+      ✔ grant -> 200 from the right hospital; on-chain revoke -> 403 with backend untouched (84ms)
+      ✔ revoke intent over HTTP takes effect on the very next request (50ms)
+      ✔ unsigned or spoofed requests get 401 and never reach a backend
+      ✔ every authenticated request is in the WAL before the response arrives
+
+
+  59 passing (23s)
+
+Network chainId 11155111
+  patient  0x55e563CF34128041617050f9Da2cBdd9593b7091  0.0419999998985184 ETH
+  gateway  0x01F091C43495651d2DB3943d5960E78949256556  0.008 ETH
+  MedConsent 0x2D0fd334595197B58a98D27301B07b825370f5AA (block 12362650, gas 10123301)
+  NaiveBaseline 0x61B5c37a1AABD47903EA8c6A719310775Ab0bE34 (block 12362651, gas 5415793)
+  gateway registered (gas 127548)
+
+Saved results\v2\deployment.json
+
+Add to .env:
+CONTRACT_ADDRESS=0x2D0fd334595197B58a98D27301B07b825370f5AA
+DEPLOY_BLOCK=12362650
+ Image hapiproject/hapi:v7.4.0 Pulling 
+ Image hapiproject/hapi:v7.4.0 Pulling 
+ e8d9a567199d Pulling fs layer 0B
+ 33e068de2649 Pulling fs layer 0B
+ b6824ed73363 Pulling fs layer 0B
+ 058cf3d8c2ba Pulling fs layer 0B
+ 789fcd4ec959 Pulling fs layer 0B
+ da7816fa955e Pulling fs layer 0B
+ f531499c6b73 Pulling fs layer 0B
+ 01bdbea76bee Pulling fs layer 0B
+ 7c12895b777b Pulling fs layer 0B
+ 27be814a09eb Pulling fs layer 0B
+ 4aa0ea1413d3 Pulling fs layer 0B
+ b3ae1613dfe7 Pulling fs layer 0B
+ 9aee425378d2 Pulling fs layer 0B
+ e75a99495a06 Pulling fs layer 0B
+ f2225e4b58e7 Pulling fs layer 0B
+ fa875e05977c Pulling fs layer 0B
+ e8e4ecc026f0 Pulling fs layer 0B
+ 5664b15f108b Pulling fs layer 0B
+ ec19e3f8d84c Pulling fs layer 0B
+ fb2a6ce69c36 Pulling fs layer 0B
+ 572ecfba98e7 Pulling fs layer 0B
+ 5b9a03d2999e Pulling fs layer 0B
+ 4961e02039bf Pulling fs layer 0B
+ 96cdbb6aadd7 Pulling fs layer 0B
+ 457b69a8b93a Pulling fs layer 0B
+ 9c025834a62c Pulling fs layer 0B
+ 214ffe57a220 Pulling fs layer 0B
+ 2b3410766942 Pulling fs layer 0B
+ b8f7b4ef4438 Pulling fs layer 0B
+ 01fccfcccc6b Pulling fs layer 0B
+ 911458164fa1 Pulling fs layer 0B
+ ff0a7b3e61d1 Pulling fs layer 0B
+ 96f0c63bf38c Pulling fs layer 0B
+ 7b4bcfeb28b1 Pulling fs layer 0B
+ 40e1d7ec523f Pulling fs layer 0B
+ e4b91bb83450 Pulling fs layer 0B
+ 7c12895b777b Already exists 0B
+ f531499c6b73 Pulling fs layer 0B
+ e8d9a567199d Pulling fs layer 0B
+ 058cf3d8c2ba Pulling fs layer 0B
+ 27be814a09eb Pulling fs layer 0B
+ 9aee425378d2 Pulling fs layer 0B
+ e75a99495a06 Pulling fs layer 0B
+ 4aa0ea1413d3 Pulling fs layer 0B
+ b3ae1613dfe7 Pulling fs layer 0B
+ da7816fa955e Pulling fs layer 0B
+ fa875e05977c Pulling fs layer 0B
+ b6824ed73363 Pulling fs layer 0B
+ 7c12895b777b Pulling fs layer 0B
+ 33e068de2649 Pulling fs layer 0B
+ 5664b15f108b Pulling fs layer 0B
+ e8e4ecc026f0 Pulling fs layer 0B
+ 457b69a8b93a Pulling fs layer 0B
+ ec19e3f8d84c Pulling fs layer 0B
+ 5b9a03d2999e Pulling fs layer 0B
+ fb2a6ce69c36 Pulling fs layer 0B
+ 214ffe57a220 Pulling fs layer 0B
+ 572ecfba98e7 Pulling fs layer 0B
+ e4b91bb83450 Pulling fs layer 0B
+ 789fcd4ec959 Pulling fs layer 0B
+ f2225e4b58e7 Pulling fs layer 0B
+ 96cdbb6aadd7 Pulling fs layer 0B
+ 01bdbea76bee Pulling fs layer 0B
+ b8f7b4ef4438 Pulling fs layer 0B
+ 9c025834a62c Pulling fs layer 0B
+ 4961e02039bf Pulling fs layer 0B
+ 01fccfcccc6b Pulling fs layer 0B
+ 2b3410766942 Pulling fs layer 0B
+ 911458164fa1 Pulling fs layer 0B
+ ff0a7b3e61d1 Pulling fs layer 0B
+ 96f0c63bf38c Pulling fs layer 0B
+ 7b4bcfeb28b1 Pulling fs layer 0B
+ 40e1d7ec523f Pulling fs layer 0B
+ 7c12895b777b Already exists 0B
+ e8d9a567199d Download complete 0B
+ f531499c6b73 Download complete 0B
+ e8d9a567199d Download complete 0B
+ f531499c6b73 Download complete 0B
+ f531499c6b73 Extracting 1B
+ f531499c6b73 Extracting 1B
+ f531499c6b73 Pull complete 0B
+ f531499c6b73 Pull complete 0B
+ e8d9a567199d Pull complete 0B
+ e8d9a567199d Pull complete 0B
+ 789fcd4ec959 Download complete 0B
+ 789fcd4ec959 Download complete 0B
+ a99261888520 Download complete 0B
+ a99261888520 Download complete 0B
+ 058cf3d8c2ba Downloading 537.7kB
+ 058cf3d8c2ba Download complete 0B
+ 058cf3d8c2ba Download complete 0B
+ 058cf3d8c2ba Extracting 1B
+ 058cf3d8c2ba Extracting 1B
+ 01bdbea76bee Downloading 1.049MB
+ 4aa0ea1413d3 Download complete 0B
+ 01bdbea76bee Downloading 1.049MB
+ 4aa0ea1413d3 Download complete 0B
+ 058cf3d8c2ba Extracting 1B
+ 058cf3d8c2ba Extracting 1B
+ 01bdbea76bee Downloading 2.097MB
+ 01bdbea76bee Downloading 2.097MB
+ 058cf3d8c2ba Extracting 1B
+ 058cf3d8c2ba Extracting 1B
+ e75a99495a06 Download complete 0B
+ 01bdbea76bee Downloading 3.146MB
+ 01bdbea76bee Downloading 3.146MB
+ e75a99495a06 Download complete 0B
+ 058cf3d8c2ba Pull complete 0B
+ 058cf3d8c2ba Pull complete 0B
+ 01bdbea76bee Downloading 4.194MB
+ 9aee425378d2 Download complete 0B
+ 01bdbea76bee Downloading 4.194MB
+ 9aee425378d2 Download complete 0B
+ 01bdbea76bee Downloading 6.291MB
+ 01bdbea76bee Downloading 6.291MB
+ 01bdbea76bee Downloading 6.291MB
+ 01bdbea76bee Downloading 6.291MB
+ 01bdbea76bee Downloading 7.34MB
+ 01bdbea76bee Downloading 7.34MB
+ b3ae1613dfe7 Downloading 1.049MB
+ b6824ed73363 Download complete 0B
+ 01bdbea76bee Downloading 7.34MB
+ b3ae1613dfe7 Downloading 1.049MB
+ b6824ed73363 Download complete 0B
+ 01bdbea76bee Downloading 7.34MB
+ b6824ed73363 Pull complete 0B
+ b6824ed73363 Pull complete 0B
+ b3ae1613dfe7 Downloading 1.049MB
+ 01bdbea76bee Downloading 8.389MB
+ 7c12895b777b Pull complete 0B
+ 01bdbea76bee Downloading 8.389MB
+ b3ae1613dfe7 Downloading 1.049MB
+ 7c12895b777b Pull complete 0B
+ 01bdbea76bee Downloading 9.437MB
+ b3ae1613dfe7 Downloading 2.097MB
+ 01bdbea76bee Downloading 9.437MB
+ b3ae1613dfe7 Downloading 2.097MB
+ 01bdbea76bee Downloading 10.49MB
+ b3ae1613dfe7 Downloading 2.097MB
+ 01bdbea76bee Downloading 10.49MB
+ b3ae1613dfe7 Downloading 2.097MB
+ 01bdbea76bee Downloading 10.49MB
+ f2225e4b58e7 Download complete 0B
+ b3ae1613dfe7 Downloading 3.146MB
+ 01bdbea76bee Downloading 10.49MB
+ b3ae1613dfe7 Downloading 3.146MB
+ f2225e4b58e7 Download complete 0B
+ b3ae1613dfe7 Downloading 3.146MB
+ 01bdbea76bee Downloading 11.53MB
+ 01bdbea76bee Downloading 11.53MB
+ b3ae1613dfe7 Downloading 3.146MB
+ 01bdbea76bee Downloading 12.58MB
+ b3ae1613dfe7 Downloading 3.146MB
+ 01bdbea76bee Downloading 12.58MB
+ b3ae1613dfe7 Downloading 3.146MB
+ 27be814a09eb Download complete 0B
+ 01bdbea76bee Downloading 12.58MB
+ b3ae1613dfe7 Downloading 4.194MB
+ 27be814a09eb Download complete 0B
+ 01bdbea76bee Downloading 12.58MB
+ b3ae1613dfe7 Downloading 4.194MB
+ 01bdbea76bee Downloading 13.63MB
+ b3ae1613dfe7 Downloading 4.194MB
+ 01bdbea76bee Downloading 13.63MB
+ b3ae1613dfe7 Downloading 4.194MB
+ b3ae1613dfe7 Downloading 5.243MB
+ 01bdbea76bee Downloading 14.68MB
+ 01bdbea76bee Downloading 14.68MB
+ b3ae1613dfe7 Downloading 5.243MB
+ 01bdbea76bee Downloading 14.68MB
+ b3ae1613dfe7 Downloading 5.243MB
+ 01bdbea76bee Downloading 14.68MB
+ b3ae1613dfe7 Downloading 5.243MB
+ b3ae1613dfe7 Download complete 0B
+ fb2a6ce69c36 Download complete 0B
+ 01bdbea76bee Downloading 15.73MB
+ fb2a6ce69c36 Download complete 0B
+ 01bdbea76bee Downloading 15.73MB
+ b3ae1613dfe7 Download complete 0B
+ 01bdbea76bee Downloading 16.78MB
+ 01bdbea76bee Downloading 16.78MB
+ 01bdbea76bee Download complete 0B
+ 01bdbea76bee Download complete 0B
+ da7816fa955e Download complete 0B
+ da7816fa955e Download complete 0B
+ 5b9a03d2999e Download complete 0B
+ 5b9a03d2999e Download complete 0B
+ 96cdbb6aadd7 Downloading 1.049MB
+ 96cdbb6aadd7 Downloading 1.049MB
+ 96cdbb6aadd7 Downloading 1.049MB
+ 96cdbb6aadd7 Downloading 1.049MB
+ ec19e3f8d84c Downloading 1.049MB
+ 96cdbb6aadd7 Download complete 0B
+ 96cdbb6aadd7 Download complete 0B
+ ec19e3f8d84c Downloading 1.049MB
+ ec19e3f8d84c Download complete 0B
+ 572ecfba98e7 Download complete 0B
+ ec19e3f8d84c Download complete 0B
+ 572ecfba98e7 Download complete 0B
+ 5664b15f108b Download complete 0B
+ 5664b15f108b Download complete 0B
+ 96f0c63bf38c Download complete 0B
+ b8f7b4ef4438 Download complete 0B
+ b8f7b4ef4438 Download complete 0B
+ 96f0c63bf38c Download complete 0B
+ 911458164fa1 Download complete 0B
+ 911458164fa1 Download complete 0B
+ ff0a7b3e61d1 Download complete 0B
+ ff0a7b3e61d1 Download complete 0B
+ fa875e05977c Download complete 0B
+ fa875e05977c Download complete 0B
+ 33e068de2649 Download complete 0B
+ 33e068de2649 Download complete 0B
+ 5664b15f108b Pull complete 0B
+ 5664b15f108b Pull complete 0B
+ 33e068de2649 Pull complete 0B
+ 33e068de2649 Pull complete 0B
+ 4aa0ea1413d3 Pull complete 0B
+ 4aa0ea1413d3 Pull complete 0B
+ 27be814a09eb Pull complete 0B
+ 27be814a09eb Pull complete 0B
+ da7816fa955e Pull complete 0B
+ da7816fa955e Pull complete 0B
+ e8e4ecc026f0 Download complete 0B
+ e8e4ecc026f0 Download complete 0B
+ 9aee425378d2 Pull complete 0B
+ 9aee425378d2 Pull complete 0B
+ b3ae1613dfe7 Extracting 1B
+ b3ae1613dfe7 Extracting 1B
+ b3ae1613dfe7 Extracting 1B
+ b3ae1613dfe7 Extracting 1B
+ 2b3410766942 Download complete 0B
+ 9c025834a62c Download complete 0B
+ 9c025834a62c Download complete 0B
+ 2b3410766942 Download complete 0B
+ b3ae1613dfe7 Pull complete 0B
+ b3ae1613dfe7 Pull complete 0B
+ 01fccfcccc6b Download complete 0B
+ 01fccfcccc6b Download complete 0B
+ e75a99495a06 Pull complete 0B
+ e75a99495a06 Pull complete 0B
+ fa875e05977c Pull complete 0B
+ fa875e05977c Pull complete 0B
+ e8e4ecc026f0 Pull complete 0B
+ e8e4ecc026f0 Pull complete 0B
+ 457b69a8b93a Download complete 0B
+ 457b69a8b93a Download complete 0B
+ 457b69a8b93a Pull complete 0B
+ 457b69a8b93a Pull complete 0B
+ 5b9a03d2999e Pull complete 0B
+ 5b9a03d2999e Pull complete 0B
+ ec19e3f8d84c Extracting 1B
+ ec19e3f8d84c Extracting 1B
+ fb2a6ce69c36 Extracting 1B
+ fb2a6ce69c36 Extracting 1B
+ ec19e3f8d84c Pull complete 0B
+ ec19e3f8d84c Pull complete 0B
+ fb2a6ce69c36 Pull complete 0B
+ fb2a6ce69c36 Pull complete 0B
+ 4961e02039bf Downloading 1.049MB
+ 4961e02039bf Downloading 1.049MB
+ 4961e02039bf Download complete 0B
+ 4961e02039bf Download complete 0B
+ 7b4bcfeb28b1 Downloading 1.049MB
+ 7b4bcfeb28b1 Downloading 1.049MB
+ 7b4bcfeb28b1 Downloading 2.097MB
+ 214ffe57a220 Download complete 0B
+ 214ffe57a220 Download complete 0B
+ 7b4bcfeb28b1 Downloading 2.097MB
+ 7b4bcfeb28b1 Downloading 4.194MB
+ 7b4bcfeb28b1 Downloading 4.194MB
+ 7b4bcfeb28b1 Downloading 5.243MB
+ 7b4bcfeb28b1 Downloading 5.243MB
+ 7b4bcfeb28b1 Downloading 6.291MB
+ 7b4bcfeb28b1 Downloading 6.291MB
+ 7b4bcfeb28b1 Downloading 7.34MB
+ 7b4bcfeb28b1 Downloading 7.34MB
+ 7b4bcfeb28b1 Downloading 8.389MB
+ 7b4bcfeb28b1 Downloading 8.389MB
+ 7b4bcfeb28b1 Downloading 8.389MB
+ e4b91bb83450 Download complete 0B
+ 7b4bcfeb28b1 Downloading 8.389MB
+ e4b91bb83450 Download complete 0B
+ e4b91bb83450 Pull complete 0B
+ e4b91bb83450 Pull complete 0B
+ 7b4bcfeb28b1 Downloading 9.437MB
+ 7b4bcfeb28b1 Downloading 9.437MB
+ 572ecfba98e7 Pull complete 0B
+ 572ecfba98e7 Pull complete 0B
+ 214ffe57a220 Pull complete 0B
+ 214ffe57a220 Pull complete 0B
+ 7b4bcfeb28b1 Downloading 10.49MB
+ 40e1d7ec523f Downloading 1.049MB
+ 7b4bcfeb28b1 Downloading 10.49MB
+ 40e1d7ec523f Downloading 1.049MB
+ 789fcd4ec959 Pull complete 0B
+ f2225e4b58e7 Pull complete 0B
+ 789fcd4ec959 Pull complete 0B
+ f2225e4b58e7 Pull complete 0B
+ 2b3410766942 Extracting 1B
+ 2b3410766942 Extracting 1B
+ 7b4bcfeb28b1 Downloading 11.53MB
+ 40e1d7ec523f Downloading 1.049MB
+ 7b4bcfeb28b1 Downloading 11.53MB
+ 40e1d7ec523f Downloading 1.049MB
+ b8f7b4ef4438 Extracting 1B
+ b8f7b4ef4438 Extracting 1B
+ 911458164fa1 Pull complete 0B
+ 911458164fa1 Pull complete 0B
+ 2b3410766942 Pull complete 0B
+ 2b3410766942 Pull complete 0B
+ 7b4bcfeb28b1 Downloading 11.53MB
+ 40e1d7ec523f Downloading 2.097MB
+ 40e1d7ec523f Downloading 2.097MB
+ 7b4bcfeb28b1 Downloading 11.53MB
+ 96cdbb6aadd7 Pull complete 0B
+ 96cdbb6aadd7 Pull complete 0B
+ b8f7b4ef4438 Pull complete 0B
+ b8f7b4ef4438 Pull complete 0B
+ 7b4bcfeb28b1 Downloading 12.58MB
+ 40e1d7ec523f Downloading 2.097MB
+ 7b4bcfeb28b1 Downloading 12.58MB
+ 40e1d7ec523f Downloading 2.097MB
+ 9c025834a62c Pull complete 0B
+ 4961e02039bf Extracting 1B
+ 9c025834a62c Pull complete 0B
+ 4961e02039bf Extracting 1B
+ 40e1d7ec523f Downloading 3.146MB
+ 7b4bcfeb28b1 Downloading 13.63MB
+ 7b4bcfeb28b1 Downloading 13.63MB
+ 40e1d7ec523f Downloading 3.146MB
+ 01fccfcccc6b Pull complete 0B
+ 4961e02039bf Pull complete 0B
+ 01fccfcccc6b Pull complete 0B
+ 4961e02039bf Pull complete 0B
+ 40e1d7ec523f Downloading 3.146MB
+ 7b4bcfeb28b1 Downloading 13.63MB
+ 40e1d7ec523f Downloading 3.146MB
+ 7b4bcfeb28b1 Downloading 13.63MB
+ 96f0c63bf38c Pull complete 0B
+ 96f0c63bf38c Pull complete 0B
+ 40e1d7ec523f Downloading 4.194MB
+ 7b4bcfeb28b1 Downloading 14.68MB
+ 40e1d7ec523f Downloading 4.194MB
+ 7b4bcfeb28b1 Downloading 14.68MB
+ 7b4bcfeb28b1 Downloading 14.68MB
+ 40e1d7ec523f Downloading 4.194MB
+ 40e1d7ec523f Downloading 4.194MB
+ 7b4bcfeb28b1 Downloading 14.68MB
+ 7b4bcfeb28b1 Downloading 15.73MB
+ 40e1d7ec523f Downloading 5.243MB
+ 7b4bcfeb28b1 Downloading 15.73MB
+ 40e1d7ec523f Downloading 5.243MB
+ 7b4bcfeb28b1 Downloading 16.78MB
+ 40e1d7ec523f Downloading 5.243MB
+ 40e1d7ec523f Downloading 5.243MB
+ 7b4bcfeb28b1 Downloading 16.78MB
+ 40e1d7ec523f Downloading 6.291MB
+ 7b4bcfeb28b1 Downloading 16.78MB
+ 40e1d7ec523f Downloading 6.291MB
+ 7b4bcfeb28b1 Downloading 16.78MB
+ 7b4bcfeb28b1 Downloading 17.83MB
+ 40e1d7ec523f Downloading 6.291MB
+ 40e1d7ec523f Downloading 6.291MB
+ 7b4bcfeb28b1 Downloading 17.83MB
+ 7b4bcfeb28b1 Downloading 18.87MB
+ 40e1d7ec523f Downloading 6.291MB
+ 7b4bcfeb28b1 Downloading 18.87MB
+ 40e1d7ec523f Downloading 6.291MB
+ 7b4bcfeb28b1 Downloading 18.87MB
+ 40e1d7ec523f Downloading 7.34MB
+ 40e1d7ec523f Downloading 7.34MB
+ 7b4bcfeb28b1 Downloading 18.87MB
+ 7b4bcfeb28b1 Downloading 19.92MB
+ 40e1d7ec523f Downloading 7.34MB
+ 40e1d7ec523f Downloading 7.34MB
+ 7b4bcfeb28b1 Downloading 19.92MB
+ 7b4bcfeb28b1 Downloading 20.97MB
+ 40e1d7ec523f Downloading 8.389MB
+ 40e1d7ec523f Downloading 8.389MB
+ 7b4bcfeb28b1 Downloading 20.97MB
+ 7b4bcfeb28b1 Downloading 22.02MB
+ 40e1d7ec523f Downloading 8.389MB
+ 7b4bcfeb28b1 Downloading 22.02MB
+ 40e1d7ec523f Downloading 8.389MB
+ 7b4bcfeb28b1 Downloading 22.02MB
+ 40e1d7ec523f Downloading 9.437MB
+ 40e1d7ec523f Downloading 9.437MB
+ 7b4bcfeb28b1 Downloading 22.02MB
+ 40e1d7ec523f Downloading 9.437MB
+ 7b4bcfeb28b1 Downloading 23.07MB
+ 7b4bcfeb28b1 Downloading 23.07MB
+ 40e1d7ec523f Downloading 9.437MB
+ 7b4bcfeb28b1 Downloading 24.12MB
+ 40e1d7ec523f Downloading 10.49MB
+ 40e1d7ec523f Downloading 10.49MB
+ 7b4bcfeb28b1 Downloading 24.12MB
+ 7b4bcfeb28b1 Downloading 24.12MB
+ 40e1d7ec523f Downloading 10.49MB
+ 40e1d7ec523f Downloading 10.49MB
+ 7b4bcfeb28b1 Downloading 24.12MB
+ 7b4bcfeb28b1 Downloading 25.17MB
+ 40e1d7ec523f Downloading 10.49MB
+ 40e1d7ec523f Downloading 10.49MB
+ 7b4bcfeb28b1 Downloading 25.17MB
+ 7b4bcfeb28b1 Downloading 26.21MB
+ 40e1d7ec523f Downloading 11.53MB
+ 7b4bcfeb28b1 Downloading 26.21MB
+ 40e1d7ec523f Downloading 11.53MB
+ 7b4bcfeb28b1 Downloading 26.21MB
+ 40e1d7ec523f Downloading 11.53MB
+ 7b4bcfeb28b1 Downloading 26.21MB
+ 40e1d7ec523f Downloading 11.53MB
+ 40e1d7ec523f Downloading 12.58MB
+ 7b4bcfeb28b1 Downloading 27.26MB
+ 7b4bcfeb28b1 Downloading 27.26MB
+ 40e1d7ec523f Downloading 12.58MB
+ 7b4bcfeb28b1 Downloading 28.31MB
+ 40e1d7ec523f Downloading 12.58MB
+ 7b4bcfeb28b1 Downloading 28.31MB
+ 40e1d7ec523f Downloading 12.58MB
+ 7b4bcfeb28b1 Downloading 28.31MB
+ 40e1d7ec523f Downloading 13.63MB
+ 40e1d7ec523f Downloading 13.63MB
+ 7b4bcfeb28b1 Downloading 28.31MB
+ 7b4bcfeb28b1 Downloading 29.36MB
+ 40e1d7ec523f Downloading 13.63MB
+ 40e1d7ec523f Downloading 13.63MB
+ 7b4bcfeb28b1 Downloading 29.36MB
+ 7b4bcfeb28b1 Downloading 30.41MB
+ 40e1d7ec523f Downloading 13.63MB
+ 40e1d7ec523f Downloading 13.63MB
+ 7b4bcfeb28b1 Downloading 30.41MB
+ 7b4bcfeb28b1 Downloading 30.41MB
+ 40e1d7ec523f Downloading 14.68MB
+ 40e1d7ec523f Downloading 14.68MB
+ 7b4bcfeb28b1 Downloading 30.41MB
+ 7b4bcfeb28b1 Downloading 31.46MB
+ 40e1d7ec523f Downloading 14.68MB
+ 40e1d7ec523f Downloading 14.68MB
+ 7b4bcfeb28b1 Downloading 31.46MB
+ 7b4bcfeb28b1 Downloading 32.51MB
+ 40e1d7ec523f Downloading 15.73MB
+ 7b4bcfeb28b1 Downloading 32.51MB
+ 40e1d7ec523f Downloading 15.73MB
+ 7b4bcfeb28b1 Downloading 32.51MB
+ 40e1d7ec523f Downloading 15.73MB
+ 40e1d7ec523f Downloading 15.73MB
+ 7b4bcfeb28b1 Downloading 32.51MB
+ 7b4bcfeb28b1 Downloading 33.55MB
+ 40e1d7ec523f Downloading 16.78MB
+ 40e1d7ec523f Downloading 16.78MB
+ 7b4bcfeb28b1 Downloading 33.55MB
+ 7b4bcfeb28b1 Downloading 34.6MB
+ 40e1d7ec523f Downloading 16.78MB
+ 7b4bcfeb28b1 Downloading 34.6MB
+ 40e1d7ec523f Downloading 16.78MB
+ 7b4bcfeb28b1 Downloading 35.65MB
+ 40e1d7ec523f Downloading 16.78MB
+ 7b4bcfeb28b1 Downloading 35.65MB
+ 40e1d7ec523f Downloading 17.83MB
+ 7b4bcfeb28b1 Downloading 35.65MB
+ 40e1d7ec523f Downloading 17.83MB
+ 40e1d7ec523f Downloading 17.83MB
+ 7b4bcfeb28b1 Downloading 35.65MB
+ 7b4bcfeb28b1 Downloading 36.7MB
+ 40e1d7ec523f Downloading 17.83MB
+ 7b4bcfeb28b1 Downloading 36.7MB
+ 40e1d7ec523f Downloading 17.83MB
+ 7b4bcfeb28b1 Downloading 37.75MB
+ 40e1d7ec523f Downloading 18.87MB
+ 40e1d7ec523f Downloading 18.87MB
+ 7b4bcfeb28b1 Downloading 37.75MB
+ 7b4bcfeb28b1 Downloading 37.75MB
+ 40e1d7ec523f Downloading 18.87MB
+ 7b4bcfeb28b1 Downloading 37.75MB
+ 40e1d7ec523f Downloading 18.87MB
+ 40e1d7ec523f Downloading 19.92MB
+ 7b4bcfeb28b1 Downloading 38.8MB
+ 7b4bcfeb28b1 Downloading 38.8MB
+ 40e1d7ec523f Downloading 19.92MB
+ 7b4bcfeb28b1 Downloading 39.85MB
+ 40e1d7ec523f Downloading 19.92MB
+ 40e1d7ec523f Downloading 19.92MB
+ 7b4bcfeb28b1 Downloading 39.85MB
+ 7b4bcfeb28b1 Downloading 39.85MB
+ 40e1d7ec523f Downloading 19.92MB
+ 40e1d7ec523f Downloading 19.92MB
+ 7b4bcfeb28b1 Downloading 39.85MB
+ 40e1d7ec523f Downloading 20.97MB
+ 7b4bcfeb28b1 Downloading 40.89MB
+ 7b4bcfeb28b1 Downloading 40.89MB
+ 40e1d7ec523f Downloading 20.97MB
+ 7b4bcfeb28b1 Downloading 41.94MB
+ 40e1d7ec523f Downloading 20.97MB
+ 7b4bcfeb28b1 Downloading 41.94MB
+ 40e1d7ec523f Downloading 20.97MB
+ 7b4bcfeb28b1 Downloading 42.99MB
+ 40e1d7ec523f Downloading 22.02MB
+ 40e1d7ec523f Downloading 22.02MB
+ 7b4bcfeb28b1 Downloading 42.99MB
+ 40e1d7ec523f Downloading 22.02MB
+ 7b4bcfeb28b1 Downloading 42.99MB
+ 40e1d7ec523f Downloading 22.02MB
+ 7b4bcfeb28b1 Downloading 42.99MB
+ 7b4bcfeb28b1 Downloading 44.04MB
+ 40e1d7ec523f Downloading 23.07MB
+ 40e1d7ec523f Downloading 23.07MB
+ 7b4bcfeb28b1 Downloading 44.04MB
+ 7b4bcfeb28b1 Downloading 45.09MB
+ 40e1d7ec523f Downloading 23.07MB
+ 40e1d7ec523f Downloading 23.07MB
+ 7b4bcfeb28b1 Downloading 45.09MB
+ 7b4bcfeb28b1 Downloading 45.09MB
+ 40e1d7ec523f Downloading 23.07MB
+ 7b4bcfeb28b1 Downloading 45.09MB
+ 40e1d7ec523f Downloading 23.07MB
+ 40e1d7ec523f Downloading 24.12MB
+ 7b4bcfeb28b1 Downloading 46.14MB
+ 7b4bcfeb28b1 Downloading 46.14MB
+ 40e1d7ec523f Downloading 24.12MB
+ 7b4bcfeb28b1 Downloading 47.19MB
+ 40e1d7ec523f Downloading 24.12MB
+ 7b4bcfeb28b1 Downloading 47.19MB
+ 40e1d7ec523f Downloading 24.12MB
+ 40e1d7ec523f Downloading 25.17MB
+ 7b4bcfeb28b1 Downloading 47.19MB
+ 7b4bcfeb28b1 Downloading 47.19MB
+ 40e1d7ec523f Downloading 25.17MB
+ 7b4bcfeb28b1 Downloading 48.23MB
+ 40e1d7ec523f Downloading 25.17MB
+ 40e1d7ec523f Downloading 25.17MB
+ 7b4bcfeb28b1 Downloading 48.23MB
+ 7b4bcfeb28b1 Downloading 49.28MB
+ 40e1d7ec523f Downloading 26.21MB
+ 7b4bcfeb28b1 Downloading 49.28MB
+ 40e1d7ec523f Downloading 26.21MB
+ 7b4bcfeb28b1 Downloading 49.28MB
+ 40e1d7ec523f Downloading 26.21MB
+ 7b4bcfeb28b1 Downloading 49.28MB
+ 40e1d7ec523f Downloading 26.21MB
+ 40e1d7ec523f Downloading 27.26MB
+ 7b4bcfeb28b1 Downloading 50.33MB
+ 40e1d7ec523f Downloading 27.26MB
+ 7b4bcfeb28b1 Downloading 50.33MB
+ 7b4bcfeb28b1 Downloading 51.38MB
+ 40e1d7ec523f Downloading 27.26MB
+ 40e1d7ec523f Downloading 27.26MB
+ 7b4bcfeb28b1 Downloading 51.38MB
+ 7b4bcfeb28b1 Downloading 51.38MB
+ 40e1d7ec523f Downloading 27.26MB
+ 40e1d7ec523f Downloading 27.26MB
+ 7b4bcfeb28b1 Downloading 51.38MB
+ 7b4bcfeb28b1 Downloading 52.43MB
+ 40e1d7ec523f Downloading 28.31MB
+ 7b4bcfeb28b1 Downloading 52.43MB
+ 40e1d7ec523f Downloading 28.31MB
+ 7b4bcfeb28b1 Downloading 53.48MB
+ 40e1d7ec523f Downloading 28.31MB
+ 7b4bcfeb28b1 Downloading 53.48MB
+ 40e1d7ec523f Downloading 28.31MB
+ 7b4bcfeb28b1 Downloading 54.53MB
+ 40e1d7ec523f Downloading 29.36MB
+ 40e1d7ec523f Downloading 29.36MB
+ 7b4bcfeb28b1 Downloading 54.53MB
+ 7b4bcfeb28b1 Downloading 54.53MB
+ 40e1d7ec523f Downloading 29.36MB
+ 7b4bcfeb28b1 Downloading 54.53MB
+ 40e1d7ec523f Downloading 29.36MB
+ 7b4bcfeb28b1 Downloading 55.57MB
+ 40e1d7ec523f Downloading 30.41MB
+ 40e1d7ec523f Downloading 30.41MB
+ 7b4bcfeb28b1 Downloading 55.57MB
+ 40e1d7ec523f Downloading 30.41MB
+ 7b4bcfeb28b1 Downloading 56.62MB
+ 7b4bcfeb28b1 Downloading 56.62MB
+ 40e1d7ec523f Downloading 30.41MB
+ 7b4bcfeb28b1 Downloading 56.62MB
+ 40e1d7ec523f Downloading 30.41MB
+ 40e1d7ec523f Downloading 30.41MB
+ 7b4bcfeb28b1 Downloading 56.62MB
+ 40e1d7ec523f Downloading 31.46MB
+ 7b4bcfeb28b1 Downloading 57.67MB
+ 7b4bcfeb28b1 Downloading 57.67MB
+ 40e1d7ec523f Downloading 31.46MB
+ 40e1d7ec523f Downloading 31.46MB
+ 7b4bcfeb28b1 Downloading 58.72MB
+ 40e1d7ec523f Downloading 31.46MB
+ 7b4bcfeb28b1 Downloading 58.72MB
+ 7b4bcfeb28b1 Downloading 58.72MB
+ 40e1d7ec523f Downloading 32.51MB
+ 40e1d7ec523f Downloading 32.51MB
+ 7b4bcfeb28b1 Downloading 58.72MB
+ 7b4bcfeb28b1 Downloading 59.77MB
+ 40e1d7ec523f Downloading 32.51MB
+ 7b4bcfeb28b1 Downloading 59.77MB
+ 40e1d7ec523f Downloading 32.51MB
+ 7b4bcfeb28b1 Downloading 60.82MB
+ 40e1d7ec523f Downloading 33.55MB
+ 7b4bcfeb28b1 Downloading 60.82MB
+ 40e1d7ec523f Downloading 33.55MB
+ 7b4bcfeb28b1 Downloading 60.82MB
+ 40e1d7ec523f Downloading 33.55MB
+ 40e1d7ec523f Downloading 33.55MB
+ 7b4bcfeb28b1 Downloading 60.82MB
+ 40e1d7ec523f Downloading 33.55MB
+ 7b4bcfeb28b1 Downloading 61.87MB
+ 7b4bcfeb28b1 Downloading 61.87MB
+ 40e1d7ec523f Downloading 33.55MB
+ 40e1d7ec523f Downloading 33.55MB
+ 7b4bcfeb28b1 Downloading 62.91MB
+ 40e1d7ec523f Downloading 33.55MB
+ 7b4bcfeb28b1 Downloading 62.91MB
+ 40e1d7ec523f Downloading 33.55MB
+ 7b4bcfeb28b1 Downloading 63.96MB
+ 7b4bcfeb28b1 Downloading 63.96MB
+ 40e1d7ec523f Downloading 33.55MB
+ 7b4bcfeb28b1 Downloading 65.01MB
+ 40e1d7ec523f Downloading 34.6MB
+ 7b4bcfeb28b1 Downloading 65.01MB
+ 40e1d7ec523f Downloading 34.6MB
+ 7b4bcfeb28b1 Downloading 66.06MB
+ 40e1d7ec523f Downloading 34.6MB
+ 7b4bcfeb28b1 Downloading 66.06MB
+ 40e1d7ec523f Downloading 34.6MB
+ 7b4bcfeb28b1 Downloading 67.11MB
+ 40e1d7ec523f Downloading 34.6MB
+ 7b4bcfeb28b1 Downloading 67.11MB
+ 40e1d7ec523f Downloading 34.6MB
+ 7b4bcfeb28b1 Downloading 68.16MB
+ 40e1d7ec523f Downloading 35.65MB
+ 7b4bcfeb28b1 Downloading 68.16MB
+ 40e1d7ec523f Downloading 35.65MB
+ 7b4bcfeb28b1 Downloading 68.16MB
+ 40e1d7ec523f Downloading 35.65MB
+ 7b4bcfeb28b1 Downloading 68.16MB
+ 40e1d7ec523f Downloading 35.65MB
+ 7b4bcfeb28b1 Downloading 69.21MB
+ 40e1d7ec523f Downloading 35.65MB
+ 7b4bcfeb28b1 Downloading 69.21MB
+ 40e1d7ec523f Downloading 35.65MB
+ 7b4bcfeb28b1 Downloading 70.25MB
+ 40e1d7ec523f Downloading 36.7MB
+ 40e1d7ec523f Downloading 36.7MB
+ 7b4bcfeb28b1 Downloading 70.25MB
+ 40e1d7ec523f Downloading 36.7MB
+ 7b4bcfeb28b1 Downloading 71.3MB
+ 40e1d7ec523f Downloading 36.7MB
+ 7b4bcfeb28b1 Downloading 71.3MB
+ 7b4bcfeb28b1 Downloading 71.3MB
+ 40e1d7ec523f Downloading 36.7MB
+ 7b4bcfeb28b1 Downloading 71.3MB
+ 40e1d7ec523f Downloading 36.7MB
+ 7b4bcfeb28b1 Downloading 72.35MB
+ 40e1d7ec523f Downloading 37.75MB
+ 7b4bcfeb28b1 Downloading 72.35MB
+ 40e1d7ec523f Downloading 37.75MB
+ 40e1d7ec523f Downloading 37.75MB
+ 7b4bcfeb28b1 Downloading 73.4MB
+ 7b4bcfeb28b1 Downloading 73.4MB
+ 40e1d7ec523f Downloading 37.75MB
+ 40e1d7ec523f Downloading 38.8MB
+ 7b4bcfeb28b1 Downloading 74.45MB
+ 7b4bcfeb28b1 Downloading 74.45MB
+ 40e1d7ec523f Downloading 38.8MB
+ 7b4bcfeb28b1 Downloading 74.45MB
+ 40e1d7ec523f Downloading 38.8MB
+ 7b4bcfeb28b1 Downloading 74.45MB
+ 40e1d7ec523f Downloading 38.8MB
+ 7b4bcfeb28b1 Downloading 75.5MB
+ 40e1d7ec523f Downloading 38.8MB
+ 40e1d7ec523f Downloading 38.8MB
+ 7b4bcfeb28b1 Downloading 75.5MB
+ 40e1d7ec523f Downloading 39.85MB
+ 7b4bcfeb28b1 Downloading 76.55MB
+ 7b4bcfeb28b1 Downloading 76.55MB
+ 40e1d7ec523f Downloading 39.85MB
+ 40e1d7ec523f Downloading 39.85MB
+ 7b4bcfeb28b1 Downloading 76.55MB
+ 40e1d7ec523f Downloading 39.85MB
+ 7b4bcfeb28b1 Downloading 76.55MB
+ 7b4bcfeb28b1 Downloading 77.59MB
+ 40e1d7ec523f Downloading 40.89MB
+ 40e1d7ec523f Downloading 40.89MB
+ 7b4bcfeb28b1 Downloading 77.59MB
+ 7b4bcfeb28b1 Downloading 78.64MB
+ 40e1d7ec523f Downloading 40.89MB
+ 7b4bcfeb28b1 Downloading 78.64MB
+ 40e1d7ec523f Downloading 40.89MB
+ 7b4bcfeb28b1 Downloading 79.69MB
+ 40e1d7ec523f Downloading 40.89MB
+ 40e1d7ec523f Downloading 40.89MB
+ 7b4bcfeb28b1 Downloading 79.69MB
+ 7b4bcfeb28b1 Downloading 79.69MB
+ 40e1d7ec523f Downloading 41.94MB
+ 7b4bcfeb28b1 Downloading 79.69MB
+ 40e1d7ec523f Downloading 41.94MB
+ 40e1d7ec523f Downloading 41.94MB
+ 7b4bcfeb28b1 Downloading 80.74MB
+ 7b4bcfeb28b1 Downloading 80.74MB
+ 40e1d7ec523f Downloading 41.94MB
+ 7b4bcfeb28b1 Downloading 81.79MB
+ 40e1d7ec523f Downloading 42.99MB
+ 7b4bcfeb28b1 Downloading 81.79MB
+ 40e1d7ec523f Downloading 42.99MB
+ 7b4bcfeb28b1 Downloading 81.79MB
+ 40e1d7ec523f Downloading 42.99MB
+ 7b4bcfeb28b1 Downloading 81.79MB
+ 40e1d7ec523f Downloading 42.99MB
+ 7b4bcfeb28b1 Downloading 82.84MB
+ 40e1d7ec523f Downloading 44.04MB
+ 40e1d7ec523f Downloading 44.04MB
+ 7b4bcfeb28b1 Downloading 82.84MB
+ 7b4bcfeb28b1 Downloading 83.89MB
+ 40e1d7ec523f Downloading 44.04MB
+ 7b4bcfeb28b1 Downloading 83.89MB
+ 40e1d7ec523f Downloading 44.04MB
+ 7b4bcfeb28b1 Downloading 83.89MB
+ 40e1d7ec523f Downloading 45.09MB
+ 40e1d7ec523f Downloading 45.09MB
+ 7b4bcfeb28b1 Downloading 83.89MB
+ 7b4bcfeb28b1 Downloading 84.93MB
+ 40e1d7ec523f Downloading 45.09MB
+ 7b4bcfeb28b1 Downloading 84.93MB
+ 40e1d7ec523f Downloading 45.09MB
+ 7b4bcfeb28b1 Downloading 85.98MB
+ 40e1d7ec523f Downloading 46.14MB
+ 7b4bcfeb28b1 Downloading 85.98MB
+ 40e1d7ec523f Downloading 46.14MB
+ 40e1d7ec523f Downloading 46.14MB
+ 7b4bcfeb28b1 Downloading 85.98MB
+ 40e1d7ec523f Downloading 46.14MB
+ 7b4bcfeb28b1 Downloading 85.98MB
+ 7b4bcfeb28b1 Downloading 87.03MB
+ 40e1d7ec523f Downloading 47.19MB
+ 7b4bcfeb28b1 Downloading 87.03MB
+ 40e1d7ec523f Downloading 47.19MB
+ 7b4bcfeb28b1 Downloading 87.03MB
+ 40e1d7ec523f Downloading 47.19MB
+ 40e1d7ec523f Downloading 47.19MB
+ 7b4bcfeb28b1 Downloading 87.03MB
+ 7b4bcfeb28b1 Downloading 88.08MB
+ 40e1d7ec523f Downloading 48.23MB
+ 40e1d7ec523f Downloading 48.23MB
+ 7b4bcfeb28b1 Downloading 88.08MB
+ 7b4bcfeb28b1 Downloading 89.13MB
+ 40e1d7ec523f Downloading 48.23MB
+ 7b4bcfeb28b1 Downloading 89.13MB
+ 40e1d7ec523f Downloading 48.23MB
+ 7b4bcfeb28b1 Downloading 89.13MB
+ 40e1d7ec523f Downloading 49.28MB
+ 7b4bcfeb28b1 Downloading 89.13MB
+ 40e1d7ec523f Downloading 49.28MB
+ 40e1d7ec523f Downloading 49.28MB
+ 7b4bcfeb28b1 Downloading 90.18MB
+ 7b4bcfeb28b1 Downloading 90.18MB
+ 40e1d7ec523f Downloading 49.28MB
+ 7b4bcfeb28b1 Downloading 91.23MB
+ 40e1d7ec523f Downloading 49.28MB
+ 7b4bcfeb28b1 Downloading 91.23MB
+ 40e1d7ec523f Downloading 49.28MB
+ 7b4bcfeb28b1 Downloading 91.23MB
+ 40e1d7ec523f Downloading 50.33MB
+ 7b4bcfeb28b1 Downloading 91.23MB
+ 40e1d7ec523f Downloading 50.33MB
+ 40e1d7ec523f Downloading 50.33MB
+ 7b4bcfeb28b1 Downloading 92.27MB
+ 7b4bcfeb28b1 Downloading 92.27MB
+ 40e1d7ec523f Downloading 50.33MB
+ 7b4bcfeb28b1 Downloading 93.32MB
+ 40e1d7ec523f Downloading 51.38MB
+ 40e1d7ec523f Downloading 51.38MB
+ 7b4bcfeb28b1 Downloading 93.32MB
+ 7b4bcfeb28b1 Downloading 93.32MB
+ 40e1d7ec523f Downloading 51.38MB
+ 7b4bcfeb28b1 Downloading 93.32MB
+ 40e1d7ec523f Downloading 51.38MB
+ 7b4bcfeb28b1 Downloading 94.37MB
+ 40e1d7ec523f Downloading 52.43MB
+ 40e1d7ec523f Downloading 52.43MB
+ 7b4bcfeb28b1 Downloading 94.37MB
+ 40e1d7ec523f Downloading 52.43MB
+ 7b4bcfeb28b1 Downloading 95.42MB
+ 40e1d7ec523f Downloading 52.43MB
+ 7b4bcfeb28b1 Downloading 95.42MB
+ 40e1d7ec523f Downloading 53.48MB
+ 7b4bcfeb28b1 Downloading 95.42MB
+ 40e1d7ec523f Downloading 53.48MB
+ 7b4bcfeb28b1 Downloading 95.42MB
+ 7b4bcfeb28b1 Downloading 96.47MB
+ 40e1d7ec523f Downloading 53.48MB
+ 40e1d7ec523f Downloading 53.48MB
+ 7b4bcfeb28b1 Downloading 96.47MB
+ 7b4bcfeb28b1 Downloading 96.47MB
+ 40e1d7ec523f Downloading 54.53MB
+ 40e1d7ec523f Downloading 54.53MB
+ 7b4bcfeb28b1 Downloading 96.47MB
+ 7b4bcfeb28b1 Downloading 97.52MB
+ 40e1d7ec523f Downloading 54.53MB
+ 7b4bcfeb28b1 Downloading 97.52MB
+ 40e1d7ec523f Downloading 54.53MB
+ 7b4bcfeb28b1 Downloading 98.57MB
+ 40e1d7ec523f Downloading 55.57MB
+ 40e1d7ec523f Downloading 55.57MB
+ 7b4bcfeb28b1 Downloading 98.57MB
+ 7b4bcfeb28b1 Downloading 98.57MB
+ 40e1d7ec523f Downloading 55.57MB
+ 40e1d7ec523f Downloading 55.57MB
+ 7b4bcfeb28b1 Downloading 98.57MB
+ 40e1d7ec523f Downloading 56.62MB
+ 7b4bcfeb28b1 Downloading 99.61MB
+ 7b4bcfeb28b1 Downloading 99.61MB
+ 40e1d7ec523f Downloading 56.62MB
+ 7b4bcfeb28b1 Downloading 100.7MB
+ 40e1d7ec523f Downloading 56.62MB
+ 7b4bcfeb28b1 Downloading 100.7MB
+ 40e1d7ec523f Downloading 56.62MB
+ 7b4bcfeb28b1 Downloading 100.7MB
+ 40e1d7ec523f Downloading 57.67MB
+ 7b4bcfeb28b1 Downloading 100.7MB
+ 40e1d7ec523f Downloading 57.67MB
+ 7b4bcfeb28b1 Downloading 101.7MB
+ 40e1d7ec523f Downloading 57.67MB
+ 40e1d7ec523f Downloading 57.67MB
+ 7b4bcfeb28b1 Downloading 101.7MB
+ 40e1d7ec523f Downloading 58.72MB
+ 7b4bcfeb28b1 Downloading 102.8MB
+ 7b4bcfeb28b1 Downloading 102.8MB
+ 40e1d7ec523f Downloading 58.72MB
+ 7b4bcfeb28b1 Downloading 102.8MB
+ 40e1d7ec523f Downloading 58.72MB
+ 7b4bcfeb28b1 Downloading 102.8MB
+ 40e1d7ec523f Downloading 58.72MB
+ 7b4bcfeb28b1 Downloading 103.8MB
+ 40e1d7ec523f Downloading 59.77MB
+ 40e1d7ec523f Downloading 59.77MB
+ 7b4bcfeb28b1 Downloading 103.8MB
+ 7b4bcfeb28b1 Downloading 103.8MB
+ 40e1d7ec523f Downloading 59.77MB
+ 40e1d7ec523f Downloading 59.77MB
+ 7b4bcfeb28b1 Downloading 103.8MB
+ 7b4bcfeb28b1 Downloading 104.9MB
+ 40e1d7ec523f Downloading 60.82MB
+ 40e1d7ec523f Downloading 60.82MB
+ 7b4bcfeb28b1 Downloading 104.9MB
+ 40e1d7ec523f Downloading 60.82MB
+ 7b4bcfeb28b1 Downloading 105.9MB
+ 7b4bcfeb28b1 Downloading 105.9MB
+ 40e1d7ec523f Downloading 60.82MB
+ 7b4bcfeb28b1 Downloading 105.9MB
+ 40e1d7ec523f Downloading 61.87MB
+ 40e1d7ec523f Downloading 61.87MB
+ 7b4bcfeb28b1 Downloading 105.9MB
+ 7b4bcfeb28b1 Downloading 107MB
+ 40e1d7ec523f Downloading 61.87MB
+ 7b4bcfeb28b1 Downloading 107MB
+ 40e1d7ec523f Downloading 61.87MB
+ 7b4bcfeb28b1 Downloading 108MB
+ 40e1d7ec523f Downloading 62.91MB
+ 40e1d7ec523f Downloading 62.91MB
+ 7b4bcfeb28b1 Downloading 108MB
+ 7b4bcfeb28b1 Downloading 108MB
+ 40e1d7ec523f Downloading 62.91MB
+ 7b4bcfeb28b1 Downloading 108MB
+ 40e1d7ec523f Downloading 62.91MB
+ 40e1d7ec523f Downloading 63.96MB
+ 7b4bcfeb28b1 Downloading 109.1MB
+ 40e1d7ec523f Downloading 63.96MB
+ 7b4bcfeb28b1 Downloading 109.1MB
+ 7b4bcfeb28b1 Downloading 109.1MB
+ 40e1d7ec523f Downloading 63.96MB
+ 7b4bcfeb28b1 Downloading 109.1MB
+ 40e1d7ec523f Downloading 63.96MB
+ 40e1d7ec523f Downloading 65.01MB
+ 7b4bcfeb28b1 Downloading 110.1MB
+ 7b4bcfeb28b1 Downloading 110.1MB
+ 40e1d7ec523f Downloading 65.01MB
+ 7b4bcfeb28b1 Downloading 111.1MB
+ 40e1d7ec523f Downloading 65.01MB
+ 7b4bcfeb28b1 Downloading 111.1MB
+ 40e1d7ec523f Downloading 65.01MB
+ 7b4bcfeb28b1 Downloading 111.1MB
+ 40e1d7ec523f Downloading 66.06MB
+ 40e1d7ec523f Downloading 66.06MB
+ 7b4bcfeb28b1 Downloading 111.1MB
+ 40e1d7ec523f Downloading 66.06MB
+ 7b4bcfeb28b1 Downloading 112.2MB
+ 7b4bcfeb28b1 Downloading 112.2MB
+ 40e1d7ec523f Downloading 66.06MB
+ 7b4bcfeb28b1 Downloading 112.2MB
+ 40e1d7ec523f Downloading 67.11MB
+ 7b4bcfeb28b1 Downloading 112.2MB
+ 40e1d7ec523f Downloading 67.11MB
+ 7b4bcfeb28b1 Downloading 113.2MB
+ 40e1d7ec523f Downloading 67.11MB
+ 40e1d7ec523f Downloading 67.11MB
+ 7b4bcfeb28b1 Downloading 113.2MB
+ 7b4bcfeb28b1 Downloading 114.3MB
+ 40e1d7ec523f Downloading 68.16MB
+ 7b4bcfeb28b1 Downloading 114.3MB
+ 40e1d7ec523f Downloading 68.16MB
+ 7b4bcfeb28b1 Downloading 114.3MB
+ 40e1d7ec523f Downloading 68.16MB
+ 40e1d7ec523f Downloading 68.16MB
+ 7b4bcfeb28b1 Downloading 114.3MB
+ 7b4bcfeb28b1 Downloading 115.3MB
+ 40e1d7ec523f Downloading 69.21MB
+ 40e1d7ec523f Downloading 69.21MB
+ 7b4bcfeb28b1 Downloading 115.3MB
+ 7b4bcfeb28b1 Downloading 116.4MB
+ 40e1d7ec523f Downloading 69.21MB
+ 7b4bcfeb28b1 Downloading 116.4MB
+ 40e1d7ec523f Downloading 69.21MB
+ 40e1d7ec523f Downloading 70.25MB
+ 7b4bcfeb28b1 Downloading 116.4MB
+ 7b4bcfeb28b1 Downloading 116.4MB
+ 40e1d7ec523f Downloading 70.25MB
+ 7b4bcfeb28b1 Downloading 117.4MB
+ 40e1d7ec523f Downloading 70.25MB
+ 40e1d7ec523f Downloading 70.25MB
+ 7b4bcfeb28b1 Downloading 117.4MB
+ 7b4bcfeb28b1 Downloading 117.4MB
+ 40e1d7ec523f Downloading 71.3MB
+ 7b4bcfeb28b1 Downloading 117.4MB
+ 40e1d7ec523f Downloading 71.3MB
+ 7b4bcfeb28b1 Downloading 118.5MB
+ 40e1d7ec523f Downloading 71.3MB
+ 40e1d7ec523f Downloading 71.3MB
+ 7b4bcfeb28b1 Downloading 118.5MB
+ 7b4bcfeb28b1 Downloading 119.5MB
+ 40e1d7ec523f Downloading 72.35MB
+ 7b4bcfeb28b1 Downloading 119.5MB
+ 40e1d7ec523f Downloading 72.35MB
+ 7b4bcfeb28b1 Downloading 119.5MB
+ 40e1d7ec523f Downloading 72.35MB
+ 7b4bcfeb28b1 Downloading 119.5MB
+ 40e1d7ec523f Downloading 72.35MB
+ 7b4bcfeb28b1 Downloading 120.6MB
+ 40e1d7ec523f Downloading 73.4MB
+ 40e1d7ec523f Downloading 73.4MB
+ 7b4bcfeb28b1 Downloading 120.6MB
+ 7b4bcfeb28b1 Downloading 121.6MB
+ 40e1d7ec523f Downloading 73.4MB
+ 7b4bcfeb28b1 Downloading 121.6MB
+ 40e1d7ec523f Downloading 73.4MB
+ 7b4bcfeb28b1 Downloading 121.6MB
+ 40e1d7ec523f Downloading 74.45MB
+ 40e1d7ec523f Downloading 74.45MB
+ 7b4bcfeb28b1 Downloading 121.6MB
+ 40e1d7ec523f Downloading 74.45MB
+ 7b4bcfeb28b1 Downloading 122.7MB
+ 40e1d7ec523f Downloading 74.45MB
+ 7b4bcfeb28b1 Downloading 122.7MB
+ 7b4bcfeb28b1 Downloading 122.7MB
+ 40e1d7ec523f Downloading 75.5MB
+ 7b4bcfeb28b1 Downloading 122.7MB
+ 40e1d7ec523f Downloading 75.5MB
+ 7b4bcfeb28b1 Downloading 123.7MB
+ 40e1d7ec523f Downloading 75.5MB
+ 40e1d7ec523f Downloading 75.5MB
+ 7b4bcfeb28b1 Downloading 123.7MB
+ 7b4bcfeb28b1 Downloading 124.8MB
+ 40e1d7ec523f Downloading 76.34MB
+ 7b4bcfeb28b1 Downloading 124.8MB
+ 40e1d7ec523f Downloading 76.34MB
+ 7b4bcfeb28b1 Downloading 125.8MB
+ 40e1d7ec523f Download complete 0B
+ 40e1d7ec523f Download complete 0B
+ 7b4bcfeb28b1 Downloading 125.8MB
+ 40e1d7ec523f Extracting 1B
+ 40e1d7ec523f Extracting 1B
+ 7b4bcfeb28b1 Downloading 126.9MB
+ 7b4bcfeb28b1 Downloading 126.9MB
+ 40e1d7ec523f Extracting 1B
+ 40e1d7ec523f Extracting 1B
+ 7b4bcfeb28b1 Downloading 127.9MB
+ 7b4bcfeb28b1 Downloading 127.9MB
+ 40e1d7ec523f Extracting 1B
+ 40e1d7ec523f Extracting 1B
+ 7b4bcfeb28b1 Downloading 129MB
+ 7b4bcfeb28b1 Downloading 129MB
+ 40e1d7ec523f Extracting 1B
+ 40e1d7ec523f Extracting 1B
+ 7b4bcfeb28b1 Downloading 130MB
+ 7b4bcfeb28b1 Downloading 130MB
+ 40e1d7ec523f Extracting 1B
+ 40e1d7ec523f Extracting 1B
+ 7b4bcfeb28b1 Downloading 132.1MB
+ 7b4bcfeb28b1 Downloading 132.1MB
+ 40e1d7ec523f Extracting 1B
+ 40e1d7ec523f Extracting 1B
+ 7b4bcfeb28b1 Downloading 133.2MB
+ 7b4bcfeb28b1 Downloading 133.2MB
+ 40e1d7ec523f Extracting 1B
+ 40e1d7ec523f Extracting 1B
+ 7b4bcfeb28b1 Downloading 134.2MB
+ 7b4bcfeb28b1 Downloading 134.2MB
+ 40e1d7ec523f Extracting 1B
+ 40e1d7ec523f Extracting 1B
+ 7b4bcfeb28b1 Downloading 135.3MB
+ 7b4bcfeb28b1 Downloading 135.3MB
+ 40e1d7ec523f Extracting 1B
+ 40e1d7ec523f Extracting 1B
+ 7b4bcfeb28b1 Downloading 136.3MB
+ 7b4bcfeb28b1 Downloading 136.3MB
+ 40e1d7ec523f Extracting 1B
+ 40e1d7ec523f Extracting 1B
+ 7b4bcfeb28b1 Downloading 137.4MB
+ 7b4bcfeb28b1 Downloading 137.4MB
+ 40e1d7ec523f Extracting 2B
+ 40e1d7ec523f Extracting 2B
+ 7b4bcfeb28b1 Downloading 138.4MB
+ 7b4bcfeb28b1 Downloading 138.4MB
+ 40e1d7ec523f Extracting 2B
+ 40e1d7ec523f Extracting 2B
+ 7b4bcfeb28b1 Downloading 139.5MB
+ 7b4bcfeb28b1 Downloading 139.5MB
+ 40e1d7ec523f Extracting 2B
+ 40e1d7ec523f Extracting 2B
+ 7b4bcfeb28b1 Downloading 141.6MB
+ 7b4bcfeb28b1 Downloading 141.6MB
+ 40e1d7ec523f Extracting 2B
+ 40e1d7ec523f Extracting 2B
+ 7b4bcfeb28b1 Downloading 142.6MB
+ 7b4bcfeb28b1 Downloading 142.6MB
+ 40e1d7ec523f Extracting 2B
+ 40e1d7ec523f Extracting 2B
+ 7b4bcfeb28b1 Downloading 143.7MB
+ 7b4bcfeb28b1 Downloading 143.7MB
+ 40e1d7ec523f Extracting 2B
+ 40e1d7ec523f Extracting 2B
+ 7b4bcfeb28b1 Downloading 144.7MB
+ 7b4bcfeb28b1 Downloading 144.7MB
+ 40e1d7ec523f Pull complete 0B
+ 40e1d7ec523f Pull complete 0B
+ 7b4bcfeb28b1 Downloading 145.8MB
+ 7b4bcfeb28b1 Downloading 145.8MB
+ ff0a7b3e61d1 Pull complete 0B
+ ff0a7b3e61d1 Pull complete 0B
+ 7b4bcfeb28b1 Downloading 146.8MB
+ 7b4bcfeb28b1 Downloading 146.8MB
+ 7b4bcfeb28b1 Downloading 147.8MB
+ 7b4bcfeb28b1 Downloading 147.8MB
+ 7b4bcfeb28b1 Downloading 148.9MB
+ 7b4bcfeb28b1 Downloading 148.9MB
+ 7b4bcfeb28b1 Downloading 149.9MB
+ 7b4bcfeb28b1 Downloading 149.9MB
+ 7b4bcfeb28b1 Downloading 152MB
+ 7b4bcfeb28b1 Downloading 152MB
+ 7b4bcfeb28b1 Downloading 153.1MB
+ 7b4bcfeb28b1 Downloading 153.1MB
+ 7b4bcfeb28b1 Downloading 154.1MB
+ 7b4bcfeb28b1 Downloading 154.1MB
+ 7b4bcfeb28b1 Downloading 155.2MB
+ 7b4bcfeb28b1 Downloading 155.2MB
+ 7b4bcfeb28b1 Downloading 156.2MB
+ 7b4bcfeb28b1 Downloading 156.2MB
+ 7b4bcfeb28b1 Downloading 157.3MB
+ 7b4bcfeb28b1 Downloading 157.3MB
+ 7b4bcfeb28b1 Downloading 158.3MB
+ 7b4bcfeb28b1 Downloading 158.3MB
+ 7b4bcfeb28b1 Downloading 159.4MB
+ 7b4bcfeb28b1 Downloading 160.4MB
+ 7b4bcfeb28b1 Downloading 161.5MB
+ 7b4bcfeb28b1 Downloading 161.5MB
+ 7b4bcfeb28b1 Downloading 162.5MB
+ 7b4bcfeb28b1 Downloading 162.5MB
+ 7b4bcfeb28b1 Downloading 163.6MB
+ 7b4bcfeb28b1 Downloading 163.6MB
+ 7b4bcfeb28b1 Downloading 164.6MB
+ 7b4bcfeb28b1 Downloading 164.6MB
+ 7b4bcfeb28b1 Downloading 165.7MB
+ 7b4bcfeb28b1 Downloading 165.7MB
+ 7b4bcfeb28b1 Downloading 166.7MB
+ 7b4bcfeb28b1 Downloading 166.7MB
+ 7b4bcfeb28b1 Downloading 167.8MB
+ 7b4bcfeb28b1 Downloading 167.8MB
+ 7b4bcfeb28b1 Downloading 168.8MB
+ 7b4bcfeb28b1 Downloading 168.8MB
+ 7b4bcfeb28b1 Downloading 170.9MB
+ 7b4bcfeb28b1 Downloading 170.9MB
+ 7b4bcfeb28b1 Downloading 172MB
+ 7b4bcfeb28b1 Downloading 172MB
+ 7b4bcfeb28b1 Downloading 173MB
+ 7b4bcfeb28b1 Downloading 173MB
+ 7b4bcfeb28b1 Downloading 174.1MB
+ 7b4bcfeb28b1 Downloading 174.1MB
+ 7b4bcfeb28b1 Downloading 175.1MB
+ 7b4bcfeb28b1 Downloading 175.1MB
+ 7b4bcfeb28b1 Downloading 176.2MB
+ 7b4bcfeb28b1 Downloading 176.2MB
+ 7b4bcfeb28b1 Downloading 177.2MB
+ 7b4bcfeb28b1 Downloading 177.2MB
+ 7b4bcfeb28b1 Downloading 178.3MB
+ 7b4bcfeb28b1 Downloading 178.3MB
+ 7b4bcfeb28b1 Downloading 180.4MB
+ 7b4bcfeb28b1 Downloading 180.4MB
+ 7b4bcfeb28b1 Downloading 181.4MB
+ 7b4bcfeb28b1 Downloading 181.4MB
+ 7b4bcfeb28b1 Downloading 182.5MB
+ 7b4bcfeb28b1 Downloading 182.5MB
+ 7b4bcfeb28b1 Downloading 183.5MB
+ 7b4bcfeb28b1 Downloading 183.5MB
+ 7b4bcfeb28b1 Downloading 184.5MB
+ 7b4bcfeb28b1 Downloading 184.5MB
+ 7b4bcfeb28b1 Downloading 185.6MB
+ 7b4bcfeb28b1 Downloading 185.6MB
+ 7b4bcfeb28b1 Downloading 186.6MB
+ 7b4bcfeb28b1 Downloading 186.6MB
+ 7b4bcfeb28b1 Downloading 187.7MB
+ 7b4bcfeb28b1 Downloading 187.7MB
+ 7b4bcfeb28b1 Downloading 189.8MB
+ 7b4bcfeb28b1 Downloading 189.8MB
+ 7b4bcfeb28b1 Downloading 190.8MB
+ 7b4bcfeb28b1 Downloading 190.8MB
+ 7b4bcfeb28b1 Downloading 191.9MB
+ 7b4bcfeb28b1 Downloading 191.9MB
+ 7b4bcfeb28b1 Downloading 192.9MB
+ 7b4bcfeb28b1 Downloading 192.9MB
+ 7b4bcfeb28b1 Downloading 194MB
+ 7b4bcfeb28b1 Downloading 194MB
+ 7b4bcfeb28b1 Downloading 195MB
+ 7b4bcfeb28b1 Downloading 195MB
+ 7b4bcfeb28b1 Downloading 196.1MB
+ 7b4bcfeb28b1 Downloading 196.1MB
+ 7b4bcfeb28b1 Downloading 197.1MB
+ 7b4bcfeb28b1 Downloading 197.1MB
+ 7b4bcfeb28b1 Downloading 198.2MB
+ 7b4bcfeb28b1 Downloading 199.2MB
+ 7b4bcfeb28b1 Downloading 200.3MB
+ 7b4bcfeb28b1 Downloading 200.3MB
+ 7b4bcfeb28b1 Downloading 201.3MB
+ 7b4bcfeb28b1 Downloading 201.3MB
+ 7b4bcfeb28b1 Downloading 202.4MB
+ 7b4bcfeb28b1 Downloading 202.4MB
+ 7b4bcfeb28b1 Downloading 203.4MB
+ 7b4bcfeb28b1 Downloading 203.4MB
+ 7b4bcfeb28b1 Downloading 204.5MB
+ 7b4bcfeb28b1 Downloading 204.5MB
+ 7b4bcfeb28b1 Downloading 205.5MB
+ 7b4bcfeb28b1 Downloading 205.5MB
+ 7b4bcfeb28b1 Downloading 206.6MB
+ 7b4bcfeb28b1 Downloading 206.6MB
+ 7b4bcfeb28b1 Downloading 207.6MB
+ 7b4bcfeb28b1 Downloading 208.7MB
+ 7b4bcfeb28b1 Downloading 209.7MB
+ 7b4bcfeb28b1 Downloading 209.7MB
+ 7b4bcfeb28b1 Downloading 210.8MB
+ 7b4bcfeb28b1 Downloading 210.8MB
+ 7b4bcfeb28b1 Downloading 211.8MB
+ 7b4bcfeb28b1 Downloading 211.8MB
+ 7b4bcfeb28b1 Downloading 212.9MB
+ 7b4bcfeb28b1 Downloading 212.9MB
+ 7b4bcfeb28b1 Downloading 213.9MB
+ 7b4bcfeb28b1 Downloading 213.9MB
+ 7b4bcfeb28b1 Downloading 215MB
+ 7b4bcfeb28b1 Downloading 215MB
+ 7b4bcfeb28b1 Downloading 216MB
+ 7b4bcfeb28b1 Downloading 216MB
+ 7b4bcfeb28b1 Downloading 217.1MB
+ 7b4bcfeb28b1 Downloading 218.1MB
+ 7b4bcfeb28b1 Downloading 219.2MB
+ 7b4bcfeb28b1 Downloading 219.2MB
+ 7b4bcfeb28b1 Downloading 220.2MB
+ 7b4bcfeb28b1 Downloading 220.2MB
+ 7b4bcfeb28b1 Downloading 221.2MB
+ 7b4bcfeb28b1 Downloading 221.2MB
+ 7b4bcfeb28b1 Downloading 222.3MB
+ 7b4bcfeb28b1 Downloading 222.3MB
+ 7b4bcfeb28b1 Downloading 223.3MB
+ 7b4bcfeb28b1 Downloading 223.3MB
+ 7b4bcfeb28b1 Downloading 224.4MB
+ 7b4bcfeb28b1 Downloading 224.4MB
+ 7b4bcfeb28b1 Downloading 225.4MB
+ 7b4bcfeb28b1 Downloading 225.4MB
+ 7b4bcfeb28b1 Downloading 226.5MB
+ 7b4bcfeb28b1 Downloading 227.5MB
+ 7b4bcfeb28b1 Downloading 228.6MB
+ 7b4bcfeb28b1 Downloading 228.6MB
+ 7b4bcfeb28b1 Downloading 229.6MB
+ 7b4bcfeb28b1 Downloading 229.6MB
+ 7b4bcfeb28b1 Downloading 230.7MB
+ 7b4bcfeb28b1 Downloading 230.7MB
+ 7b4bcfeb28b1 Downloading 231.7MB
+ 7b4bcfeb28b1 Downloading 231.7MB
+ 7b4bcfeb28b1 Downloading 232.8MB
+ 7b4bcfeb28b1 Downloading 232.8MB
+ 7b4bcfeb28b1 Downloading 233.8MB
+ 7b4bcfeb28b1 Downloading 233.8MB
+ 7b4bcfeb28b1 Downloading 234.9MB
+ 7b4bcfeb28b1 Downloading 234.9MB
+ 7b4bcfeb28b1 Downloading 235.9MB
+ 7b4bcfeb28b1 Downloading 237MB
+ 7b4bcfeb28b1 Downloading 238MB
+ 7b4bcfeb28b1 Downloading 238MB
+ 7b4bcfeb28b1 Downloading 239.1MB
+ 7b4bcfeb28b1 Downloading 239.1MB
+ 7b4bcfeb28b1 Downloading 240.1MB
+ 7b4bcfeb28b1 Downloading 240.1MB
+ 7b4bcfeb28b1 Downloading 241.2MB
+ 7b4bcfeb28b1 Downloading 241.2MB
+ 7b4bcfeb28b1 Downloading 242.2MB
+ 7b4bcfeb28b1 Downloading 242.2MB
+ 7b4bcfeb28b1 Downloading 242.2MB
+ 7b4bcfeb28b1 Downloading 242.2MB
+ 7b4bcfeb28b1 Downloading 242.2MB
+ 7b4bcfeb28b1 Downloading 242.2MB
+ 7b4bcfeb28b1 Downloading 243.3MB
+ 7b4bcfeb28b1 Downloading 243.3MB
+ 7b4bcfeb28b1 Downloading 244.3MB
+ 7b4bcfeb28b1 Downloading 244.3MB
+ 7b4bcfeb28b1 Downloading 245.4MB
+ 7b4bcfeb28b1 Downloading 245.4MB
+ 7b4bcfeb28b1 Downloading 246.4MB
+ 7b4bcfeb28b1 Downloading 246.4MB
+ 7b4bcfeb28b1 Downloading 248.5MB
+ 7b4bcfeb28b1 Downloading 248.5MB
+ 7b4bcfeb28b1 Downloading 249.6MB
+ 7b4bcfeb28b1 Downloading 249.6MB
+ 7b4bcfeb28b1 Downloading 250.6MB
+ 7b4bcfeb28b1 Downloading 250.6MB
+ 7b4bcfeb28b1 Downloading 251.7MB
+ 7b4bcfeb28b1 Downloading 251.7MB
+ 7b4bcfeb28b1 Downloading 252.7MB
+ 7b4bcfeb28b1 Downloading 252.7MB
+ 7b4bcfeb28b1 Downloading 253.8MB
+ 7b4bcfeb28b1 Downloading 253.8MB
+ 7b4bcfeb28b1 Downloading 254.8MB
+ 7b4bcfeb28b1 Downloading 254.8MB
+ 7b4bcfeb28b1 Downloading 255.9MB
+ 7b4bcfeb28b1 Downloading 255.9MB
+ 7b4bcfeb28b1 Downloading 257.9MB
+ 7b4bcfeb28b1 Downloading 257.9MB
+ 7b4bcfeb28b1 Downloading 259MB
+ 7b4bcfeb28b1 Downloading 259MB
+ 7b4bcfeb28b1 Downloading 260MB
+ 7b4bcfeb28b1 Downloading 260MB
+ 7b4bcfeb28b1 Downloading 261.1MB
+ 7b4bcfeb28b1 Downloading 261.1MB
+ 7b4bcfeb28b1 Downloading 262.1MB
+ 7b4bcfeb28b1 Downloading 262.1MB
+ 7b4bcfeb28b1 Downloading 263.2MB
+ 7b4bcfeb28b1 Downloading 263.2MB
+ 7b4bcfeb28b1 Downloading 264.2MB
+ 7b4bcfeb28b1 Downloading 264.2MB
+ 7b4bcfeb28b1 Downloading 265.3MB
+ 7b4bcfeb28b1 Downloading 265.3MB
+ 7b4bcfeb28b1 Downloading 267.4MB
+ 7b4bcfeb28b1 Downloading 267.4MB
+ 7b4bcfeb28b1 Downloading 268.4MB
+ 7b4bcfeb28b1 Downloading 268.4MB
+ 7b4bcfeb28b1 Downloading 269.5MB
+ 7b4bcfeb28b1 Downloading 269.5MB
+ 7b4bcfeb28b1 Downloading 270.5MB
+ 7b4bcfeb28b1 Downloading 270.5MB
+ 7b4bcfeb28b1 Downloading 271.6MB
+ 7b4bcfeb28b1 Downloading 271.6MB
+ 7b4bcfeb28b1 Downloading 272.6MB
+ 7b4bcfeb28b1 Downloading 272.6MB
+ 7b4bcfeb28b1 Downloading 273.7MB
+ 7b4bcfeb28b1 Downloading 273.7MB
+ 7b4bcfeb28b1 Downloading 274.7MB
+ 7b4bcfeb28b1 Downloading 274.7MB
+ 7b4bcfeb28b1 Downloading 276.8MB
+ 7b4bcfeb28b1 Downloading 276.8MB
+ 7b4bcfeb28b1 Downloading 277.9MB
+ 7b4bcfeb28b1 Downloading 277.9MB
+ 7b4bcfeb28b1 Downloading 278.9MB
+ 7b4bcfeb28b1 Downloading 278.9MB
+ 7b4bcfeb28b1 Downloading 280MB
+ 7b4bcfeb28b1 Downloading 280MB
+ 7b4bcfeb28b1 Downloading 281MB
+ 7b4bcfeb28b1 Downloading 281MB
+ 7b4bcfeb28b1 Downloading 282.1MB
+ 7b4bcfeb28b1 Downloading 282.1MB
+ 7b4bcfeb28b1 Downloading 283.1MB
+ 7b4bcfeb28b1 Downloading 283.1MB
+ 7b4bcfeb28b1 Downloading 284.2MB
+ 7b4bcfeb28b1 Downloading 284.2MB
+ 7b4bcfeb28b1 Downloading 286.3MB
+ 7b4bcfeb28b1 Downloading 286.3MB
+ 7b4bcfeb28b1 Downloading 287.3MB
+ 7b4bcfeb28b1 Downloading 287.3MB
+ 7b4bcfeb28b1 Downloading 288.4MB
+ 7b4bcfeb28b1 Downloading 288.4MB
+ 7b4bcfeb28b1 Downloading 289.4MB
+ 7b4bcfeb28b1 Downloading 289.4MB
+ 7b4bcfeb28b1 Downloading 290.5MB
+ 7b4bcfeb28b1 Downloading 290.5MB
+ 7b4bcfeb28b1 Downloading 291.5MB
+ 7b4bcfeb28b1 Downloading 291.5MB
+ 7b4bcfeb28b1 Downloading 292.6MB
+ 7b4bcfeb28b1 Downloading 292.6MB
+ 7b4bcfeb28b1 Downloading 293.6MB
+ 7b4bcfeb28b1 Downloading 293.6MB
+ 7b4bcfeb28b1 Downloading 295.7MB
+ 7b4bcfeb28b1 Downloading 295.7MB
+ 7b4bcfeb28b1 Downloading 296.7MB
+ 7b4bcfeb28b1 Downloading 296.7MB
+ 7b4bcfeb28b1 Downloading 297.8MB
+ 7b4bcfeb28b1 Downloading 297.8MB
+ 7b4bcfeb28b1 Downloading 298.8MB
+ 7b4bcfeb28b1 Downloading 298.8MB
+ 7b4bcfeb28b1 Downloading 299.9MB
+ 7b4bcfeb28b1 Downloading 299.9MB
+ 7b4bcfeb28b1 Downloading 300.9MB
+ 7b4bcfeb28b1 Downloading 300.9MB
+ 7b4bcfeb28b1 Downloading 302MB
+ 7b4bcfeb28b1 Downloading 302MB
+ 7b4bcfeb28b1 Downloading 303.2MB
+ 7b4bcfeb28b1 Downloading 303.2MB
+ 7b4bcfeb28b1 Downloading 303.2MB
+ 7b4bcfeb28b1 Downloading 303.2MB
+ 7b4bcfeb28b1 Downloading 303.2MB
+ 7b4bcfeb28b1 Downloading 303.2MB
+ 7b4bcfeb28b1 Downloading 303.2MB
+ 7b4bcfeb28b1 Downloading 303.2MB
+ 7b4bcfeb28b1 Downloading 303.2MB
+ 7b4bcfeb28b1 Downloading 303.2MB
+ 7b4bcfeb28b1 Downloading 303.2MB
+ 7b4bcfeb28b1 Downloading 303.2MB
+ 7b4bcfeb28b1 Downloading 303.2MB
+ 7b4bcfeb28b1 Downloading 303.2MB
+ 7b4bcfeb28b1 Downloading 303.2MB
+ 7b4bcfeb28b1 Downloading 303.2MB
+ 7b4bcfeb28b1 Download complete 0B
+ 7b4bcfeb28b1 Download complete 0B
+ 7b4bcfeb28b1 Extracting 1B
+ 7b4bcfeb28b1 Extracting 1B
+ 7b4bcfeb28b1 Extracting 1B
+ 7b4bcfeb28b1 Extracting 1B
+ 7b4bcfeb28b1 Extracting 1B
+ 7b4bcfeb28b1 Extracting 1B
+ 7b4bcfeb28b1 Extracting 1B
+ 7b4bcfeb28b1 Extracting 1B
+ 7b4bcfeb28b1 Extracting 1B
+ 7b4bcfeb28b1 Extracting 1B
+ 7b4bcfeb28b1 Extracting 1B
+ 7b4bcfeb28b1 Extracting 1B
+ 7b4bcfeb28b1 Extracting 1B
+ 7b4bcfeb28b1 Extracting 1B
+ 7b4bcfeb28b1 Extracting 1B
+ 7b4bcfeb28b1 Extracting 1B
+ 7b4bcfeb28b1 Extracting 1B
+ 7b4bcfeb28b1 Extracting 1B
+ 7b4bcfeb28b1 Extracting 1B
+ 7b4bcfeb28b1 Extracting 1B
+ 7b4bcfeb28b1 Extracting 1B
+ 7b4bcfeb28b1 Extracting 1B
+ 7b4bcfeb28b1 Extracting 2B
+ 7b4bcfeb28b1 Extracting 2B
+ 7b4bcfeb28b1 Extracting 2B
+ 7b4bcfeb28b1 Extracting 2B
+ 7b4bcfeb28b1 Extracting 2B
+ 7b4bcfeb28b1 Extracting 2B
+ 7b4bcfeb28b1 Extracting 2B
+ 7b4bcfeb28b1 Extracting 2B
+ 7b4bcfeb28b1 Extracting 2B
+ 7b4bcfeb28b1 Extracting 2B
+ 7b4bcfeb28b1 Extracting 2B
+ 7b4bcfeb28b1 Extracting 2B
+ 7b4bcfeb28b1 Extracting 2B
+ 7b4bcfeb28b1 Extracting 2B
+ 01bdbea76bee Extracting 1B
+ 7b4bcfeb28b1 Pull complete 0B
+ 01bdbea76bee Extracting 1B
+ 7b4bcfeb28b1 Pull complete 0B
+ 01bdbea76bee Extracting 1B
+ 01bdbea76bee Extracting 1B
+ 01bdbea76bee Pull complete 0B
+ Image hapiproject/hapi:v7.4.0 Pulled 
+ 01bdbea76bee Pull complete 0B
+ Image hapiproject/hapi:v7.4.0 Pulled 
+ Network medconsentchain-prototype_default Creating 
+ Network medconsentchain-prototype_default Created 
+ Container medconsent-hapi-b Creating 
+ Container medconsent-hapi-a Creating 
+ Container medconsent-hapi-a Created 
+ Container medconsent-hapi-b Created 
+ Container medconsent-hapi-b Starting 
+ Container medconsent-hapi-a Starting 
+ Container medconsent-hapi-b Started 
+ Container medconsent-hapi-a Started 
+waiting for HAPI A...
+waiting for HAPI A...
+waiting for HAPI A...
+waiting for HAPI A...
+waiting for HAPI A...
+waiting for HAPI A...
+waiting for HAPI A...
+Hospital A: Patient/patient-001 and 10 DocumentReferences at http://localhost:8080/fhir
+Hospital B: Patient/patient-001 and 10 DocumentReferences at http://localhost:8081/fhir
+{
+  node: 'v24.19.0',
+  platform: 'win32 10.0.26300',
+  cpu: 'AMD Ryzen 5 3600 6-Core Processor              ',
+  cores: 12,
+  memGB: 16,
+  cacheEntries: 10000,
+  batches: 1000,
+  callsPerBatch: 10000
+}
+
+Component (boundary)                         mean        p50         p99   [µs]
+decide_granted                                  0.958       0.950       1.234
+decide_revoked                                  0.727       0.706       1.028
+decide_noGrant                                  0.591       0.580       0.813
+authenticate_eip712                          2801.434    2683.700    4088.800
+audit_wal_fsync                              1344.213    1266.200    2403.500
+
+Saved results\v2\e5_component_bench.json
+Gas price 0.00000051 gwei: 20 trials need about 0.0000 ETH (worst case at max fee); patient balance 0.0420 ETH
+trial 1/20  revoke 10461 ms, 1 block(s)
+trial 2/20  revoke 10656 ms, 1 block(s)
+trial 3/20  revoke 10579 ms, 1 block(s)
+Error: execution reverted (unknown custom error) (action="estimateGas", data="0xcde6fb71", reason=null, transaction={ "data": "0xc6bf8db7c1f6687ad542b3f53e3ca581ef14d5c750be4f62a1af754134e416d27b671cd0000000000000000000000000c4ec9ee971a6a54ada19b0053fb808f53ec0c9460000000000000000000000000000000000000000000000000000000000000e100000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000007d0423963ae1c641265680f67d6d57bdac415828ecdbb0e639353341dcaef067d5e81b4eee6de304b7d23f18f5febe7e8b424c4cc7deb32cbfe4b060cd1e400e9eb59ab9337f0b9fd5ee8313d07245c64eb68c807f7d65940af3f562275fe8a25c9d18404939f5f46d7dda281f7b159a61c2f92c61974ee5cf66a16351e7000000", "from": "0x55e563CF34128041617050f9Da2cBdd9593b7091", "to": "0x61B5c37a1AABD47903EA8c6A719310775Ab0bE34" }, invocation=null, revert=null, code=CALL_EXCEPTION, version=6.17.0)
+    at makeError (G:\STUDY MATERIALS\Fourth year\Summer\SADP\Final Paper\Project\medconsentchain-prototype\node_modules\ethers\lib.commonjs\utils\errors.js:137:21)
+    at getBuiltinCallException (G:\STUDY MATERIALS\Fourth year\Summer\SADP\Final Paper\Project\medconsentchain-prototype\node_modules\ethers\lib.commonjs\abi\abi-coder.js:105:37)
+    at AbiCoder.getBuiltinCallException (G:\STUDY MATERIALS\Fourth year\Summer\SADP\Final Paper\Project\medconsentchain-prototype\node_modules\ethers\lib.commonjs\abi\abi-coder.js:206:16)
+    at JsonRpcProvider.getRpcError (G:\STUDY MATERIALS\Fourth year\Summer\SADP\Final Paper\Project\medconsentchain-prototype\node_modules\ethers\lib.commonjs\providers\provider-jsonrpc.js:695:43)
+    at G:\STUDY MATERIALS\Fourth year\Summer\SADP\Final Paper\Project\medconsentchain-prototype\node_modules\ethers\lib.commonjs\providers\provider-jsonrpc.js:302:45
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  code: 'CALL_EXCEPTION',
+  action: 'estimateGas',
+  data: '0xcde6fb71',
+  reason: null,
+  transaction: {
+    to: '0x61B5c37a1AABD47903EA8c6A719310775Ab0bE34',
+    data: '0xc6bf8db7c1f6687ad542b3f53e3ca581ef14d5c750be4f62a1af754134e416d27b671cd0000000000000000000000000c4ec9ee971a6a54ada19b0053fb808f53ec0c9460000000000000000000000000000000000000000000000000000000000000e100000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000007d0423963ae1c641265680f67d6d57bdac415828ecdbb0e639353341dcaef067d5e81b4eee6de304b7d23f18f5febe7e8b424c4cc7deb32cbfe4b060cd1e400e9eb59ab9337f0b9fd5ee8313d07245c64eb68c807f7d65940af3f562275fe8a25c9d18404939f5f46d7dda281f7b159a61c2f92c61974ee5cf66a16351e7000000',
+    from: '0x55e563CF34128041617050f9Da2cBdd9593b7091'
+  },
+  invocation: null,
+  revert: null,
+  shortMessage: 'execution reverted (unknown custom error)',
+  info: {
+    error: { code: 3, message: 'execution reverted', data: '0xcde6fb71' },
+    payload: {
+      method: 'eth_estimateGas',
+      params: [Array],
+      id: 805,
+      jsonrpc: '2.0'
+    }
+  }
+}
+==== run started 18/12/2026 18:22:25.03 ==== 
+RPC set to the Infura endpoint from .env.old
+Sepolia gas price: 0.000 gwei
+patient 0x55e563CF34128041617050f9Da2cBdd9593b7091  0.041999987777251004 ETH
+gateway 0x01F091C43495651d2DB3943d5960E78949256556  0.007999999743284365 ETH
+gateway already has 0.007999999743284365 ETH, no transfer needed
+ Container medconsent-hapi-b Running 
+ Container medconsent-hapi-a Running 
+Hospital A: Patient/patient-001 and 10 DocumentReferences at http://localhost:8080/fhir
+Hospital B: Patient/patient-001 and 10 DocumentReferences at http://localhost:8081/fhir
+Gas price 0.000000317 gwei: 20 trials need about 0.0000 ETH (worst case at max fee); patient balance 0.0420 ETH
+trial 1/20  revoke 11537 ms, 1 block(s)
+trial 2/20  revoke 11562 ms, 1 block(s)
+trial 3/20  revoke 11549 ms, 1 block(s)
+trial 4/20  revoke 24298 ms, 2 block(s)
+trial 5/20  revoke 24198 ms, 1 block(s)
+trial 6/20  revoke 11459 ms, 1 block(s)
+trial 7/20  revoke 11500 ms, 1 block(s)
+trial 8/20  revoke 24467 ms, 2 block(s)
+trial 9/20  revoke 11613 ms, 1 block(s)
+trial 10/20  revoke 62736 ms, 5 block(s)
+trial 11/20  revoke 11594 ms, 1 block(s)
+trial 12/20  revoke 24136 ms, 1 block(s)
+trial 13/20  revoke 19971 ms, 2 block(s)
+trial 14/20  revoke 20224 ms, 1 block(s)
+trial 15/20  revoke 11525 ms, 1 block(s)
+trial 16/20  revoke 11382 ms, 1 block(s)
+trial 17/20  revoke 11406 ms, 1 block(s)
+trial 18/20  revoke 11450 ms, 1 block(s)
+trial 19/20  revoke 11471 ms, 1 block(s)
+trial 20/20  revoke 11621 ms, 1 block(s)
+
+Operation            gas(mean)   inclusion wall ms (mean / p95)   blocks (p50 / p95)
+addRecord                571498     12767 /  19940            1 / 1
+grantPermission          686926     16018 /  24485            1 / 2
+logAccess                 27350     13262 /  24362            1 / 2
+logAccessBatch10         113560     15182 /  24507            1 / 2
+revokePermission          73597     17485 /  24467            1 / 2
+rotateRecordKey           61862     13226 /  24234            1 / 1
+naive.addRecord          571400     12780 /  15843            1 / 1
+naive.grantPermission    686968     13457 /  24244            1 / 2
+naive.revokePermission    73594     14070 /  24307            1 / 2
+
+On-chain footprint: {
+  recordSlots: 5,
+  permissionSlots: 1,
+  wrappedKeySlots: 5,
+  recordBytes: 160,
+  perProviderBytes: 192
+}
+
+Saved results\v2\e1_gas_latency.json
+trial 1: B1 SUCCEEDS | B2 fails | B3 fails | B4 deleted | B5 skipped | C1 ok | rekey 16.4 ms + 142824 gas
+trial 2: B1 SUCCEEDS | B2 fails | B3 fails | B4 deleted | B5 skipped | C1 ok | rekey 15.7 ms + 142824 gas
+trial 3: B1 SUCCEEDS | B2 fails | B3 fails | B4 deleted | B5 skipped | C1 ok | rekey 15.4 ms + 142824 gas
+trial 4: B1 SUCCEEDS | B2 fails | B3 fails | B4 deleted | B5 skipped | C1 ok | rekey 13.4 ms + 142824 gas
+trial 5: B1 SUCCEEDS | B2 fails | B3 fails | B4 deleted | B5 skipped | C1 ok | rekey 14.2 ms + 142824 gas
+trial 6: B1 SUCCEEDS | B2 fails | B3 fails | B4 deleted | B5 skipped | C1 ok | rekey 15.2 ms + 142824 gas
+trial 7: B1 SUCCEEDS | B2 fails | B3 fails | B4 deleted | B5 skipped | C1 ok | rekey 13.3 ms + 142824 gas
+trial 8: B1 SUCCEEDS | B2 fails | B3 fails | B4 deleted | B5 skipped | C1 ok | rekey 12.8 ms + 142812 gas
+trial 9: B1 SUCCEEDS | B2 fails | B3 fails | B4 deleted | B5 skipped | C1 ok | rekey 13.4 ms + 142824 gas
+trial 10: B1 SUCCEEDS | B2 fails | B3 fails | B4 deleted | B5 skipped | C1 ok | rekey 14.9 ms + 142812 gas
+
+ {
+  trials: 10,
+  B1_succeeded: 10,
+  B2_succeeded: 0,
+  B3_succeeded: 0,
+  B4_keysDeleted: 10,
+  B5_denied: 0,
+  C1_succeeded: 10,
+  rekeyOffChainMs: {
+    n: 10,
+    mean: 14.483080000000001,
+    sd: 1.2172673136533687,
+    min: 12.7715,
+    p50: 14.2232,
+    p95: 16.4108,
+    p99: 16.4108,
+    max: 16.4108
+  },
+  rekeyGas: {
+    n: 10,
+    mean: 142821.6,
+    sd: 5.059644256269406,
+    min: 142812,
+    p50: 142824,
+    p95: 142824,
+    p99: 142824,
+    max: 142824
+  }
+}
+
+Saved results\v2\e3_bypass.json
+crash 1 at request 51: restart recovered 51 pending entries
+crash 2 at request 101: restart recovered 76 pending entries
+crash 3 at request 151: restart recovered 101 pending entries
+
+ {
+  requests: 200,
+  statuses: { '200': 133, '403': 67 },
+  failRate: 0.3,
+  injectedFailures: 10,
+  crashes: 3,
+  entriesPendingAtCrashes: 228,
+  served: 200,
+  loggedOnChain: 200,
+  completeness: 1,
+  missing: 0,
+  duplicates: 0,
+  mismatched: 0,
+  staleAllows: 0
+}
+
+Audit completeness under faults: 100.00% (200/200), 10 injected RPC failures, 3 crashes
+
+Saved results\v2\e4_audit_faults.json
+funded wallet 1 with 0.001 ETH
+funded wallet 2 with 0.001 ETH
+funded wallet 3 with 0.001 ETH
+funded wallet 4 with 0.001 ETH
+funded wallet 5 with 0.001 ETH
+funded wallet 6 with 0.001 ETH
+funded wallet 7 with 0.001 ETH
+funded wallet 8 with 0.001 ETH
+funded wallet 9 with 0.001 ETH
+funded wallet 10 with 0.001 ETH
+funded wallet 11 with 0.001 ETH
+funded wallet 12 with 0.001 ETH
+funded wallet 13 with 0.001 ETH
+funded wallet 14 with 0.001 ETH
+funded wallet 15 with 0.001 ETH
+funded wallet 16 with 0.001 ETH
+funded wallet 17 with 0.001 ETH
+funded wallet 18 with 0.001 ETH
+funded wallet 19 with 0.001 ETH
+funded wallet 20 with 0.001 ETH
+wallet 1: ok=true deploy 10123301 gas, revoke 11752 ms
+wallet 2: ok=true deploy 10123301 gas, revoke 32992 ms
+wallet 3: ok=true deploy 10123301 gas, revoke 11577 ms
+wallet 4: ok=true deploy 10123301 gas, revoke 11477 ms
+wallet 5: ok=true deploy 10123301 gas, revoke 15866 ms
+wallet 6: ok=true deploy 10123301 gas, revoke 11467 ms
+wallet 7: ok=true deploy 10123301 gas, revoke 11562 ms
+wallet 8: ok=true deploy 10123301 gas, revoke 11503 ms
+wallet 9: ok=true deploy 10123301 gas, revoke 11488 ms
+wallet 10: ok=true deploy 10123301 gas, revoke 11625 ms
+wallet 11: ok=true deploy 10123301 gas, revoke 15846 ms
+wallet 12: ok=true deploy 10123301 gas, revoke 15883 ms
+wallet 13: ok=true deploy 10123301 gas, revoke 11631 ms
+wallet 14: ok=true deploy 10123301 gas, revoke 11632 ms
+wallet 15: ok=true deploy 10123301 gas, revoke 24483 ms
+wallet 16: ok=true deploy 10123301 gas, revoke 11561 ms
+wallet 17: ok=true deploy 10123301 gas, revoke 11618 ms
+wallet 18: ok=true deploy 10123301 gas, revoke 11678 ms
+wallet 19: ok=true deploy 10123301 gas, revoke 24414 ms
+wallet 20: ok=true deploy 10123301 gas, revoke 11771 ms
+
+20/20 patients completed; INV-01 held for 20
+
+Saved results\v2\e7_multi_patient.json
+[TypeError: fetch failed] {
+  [cause]: AggregateError [ECONNREFUSED]: 
+      at internalConnectMultiple (node:net:1339:18)
+      at afterConnectMultiple (node:net:1942:7) {
+    code: 'ECONNREFUSED',
+    [errors]: [ [Error], [Error] ]
+  }
+}
+==== run started 18/12/2026 20:45:20.83 ==== 
+RPC set to the Infura endpoint from .env.old
+Sepolia gas price: 0.000 gwei
+patient 0x55e563CF34128041617050f9Da2cBdd9593b7091  0.021999972577522524 ETH
+gateway 0x01F091C43495651d2DB3943d5960E78949256556  0.0079999988978687 ETH
+gateway already has 0.0079999988978687 ETH, no transfer needed
+ Container medconsent-hapi-b Running 
+ Container medconsent-hapi-a Running 
+Hospital A: Patient/patient-001 and 10 DocumentReferences at http://localhost:8080/fhir
+Hospital B: Patient/patient-001 and 10 DocumentReferences at http://localhost:8081/fhir
+gateway ready after 0 s, synced to block 12363415
+trial 1 chain  first 403 after 9844 ms (revoked); tx included after 11599 ms; finalized after 1105 s
+trial 1 intent first 403 after 1969 ms (revoke-intent); tx included after 11331 ms
+trial 2 chain  first 403 after 11951 ms (revoked); tx included after 11385 ms; finalized after 1118 s
+trial 2 intent first 403 after 1947 ms (revoke-intent); tx included after 11289 ms
+trial 3 chain  first 403 after 10869 ms (revoked); tx included after 11442 ms
+trial 3 intent first 403 after 2085 ms (revoke-intent); tx included after 49933 ms
+trial 4 chain  first 403 after 10149 ms (revoked); tx included after 11407 ms
+trial 4 intent first 403 after 1959 ms (revoke-intent); tx included after 11336 ms
+trial 5 chain  first 403 after 11812 ms (revoked); tx included after 11372 ms
+trial 5 intent first 403 after 2031 ms (revoke-intent); tx included after 11397 ms
+trial 6 chain  first 403 after 15020 ms (revoked); tx included after 15575 ms
+trial 6 intent first 403 after 1983 ms (revoke-intent); tx included after 15673 ms
+trial 7 chain  first 403 after 12381 ms (revoked); tx included after 15673 ms
+trial 7 intent first 403 after 2033 ms (revoke-intent); tx included after 24194 ms
+trial 8 chain  first 403 after 22171 ms (revoked); tx included after 24201 ms
+trial 8 intent first 403 after 1948 ms (revoke-intent); tx included after 11262 ms
+trial 9 chain  first 403 after 11282 ms (revoked); tx included after 11344 ms
+trial 9 intent first 403 after 1952 ms (revoke-intent); tx included after 15553 ms
+trial 10 chain  first 403 after 9639 ms (revoked); tx included after 11375 ms
+trial 10 intent first 403 after 1954 ms (revoke-intent); tx included after 24181 ms
+trial 11 chain  first 403 after 11318 ms (revoked); tx included after 11398 ms
+trial 11 intent first 403 after 1949 ms (revoke-intent); tx included after 11327 ms
+trial 12 chain  first 403 after 23859 ms (revoked); tx included after 24367 ms
+trial 12 intent first 403 after 1936 ms (revoke-intent); tx included after 24083 ms
+trial 13 chain  first 403 after 12489 ms (revoked); tx included after 11481 ms
+trial 13 intent first 403 after 2005 ms (revoke-intent); tx included after 11430 ms
+trial 14 chain  first 403 after 11880 ms (revoked); tx included after 11394 ms
+trial 14 intent first 403 after 2042 ms (revoke-intent); tx included after 11398 ms
+trial 15 chain  first 403 after 23926 ms (revoked); tx included after 24286 ms
+trial 15 intent first 403 after 1999 ms (revoke-intent); tx included after 11384 ms
+
+[chain] revoke -> first 403:  mean 13906 ms sd 5052 p50 11880 p95 23926 p99 23926 (n=15)
+[chain] revoke -> inclusion:  mean 14553 ms sd 5242 p50 11442 p95 24367 p99 24367 (n=15)
+
+[intent] revoke -> first 403:  mean 1986 ms sd 45 p50 1969 p95 2085 p99 2085 (n=15)
+[intent] revoke -> inclusion:  mean 17051 ms sd 10451 p50 11398 p95 49933 p99 49933 (n=15)
+
+Saved results\v2\e2_revocation.json
+PASS SC-01 [A] grant A -> real HAPI A resource: 200
+PASS SC-02 [B] grant B -> real HAPI B resource: 200
+PASS SC-03 [A] revoke A on-chain -> 403: 403
+PASS SC-04 [B] B unaffected by A revoke (per-provider isolation): 200
+PASS SC-05 [B] signed revoke intent for B -> 403 before any tx: 403
+PASS SC-06 [A] A still denied after B revoke: 403
+PASS SC-07 [A] re-grant A -> 200 (Revoked -> Granted): 200
+PASS SC-08a [A] never-granted provider denied at A: 403
+PASS SC-08b [B] never-granted provider denied at B: 403
+PASS SC-09 [A] stranger claims to be A (spoofed X-Provider) -> 401: 401
+PASS SC-10 [A] replayed signed request: 401
+granted_A  gateway total mean 20.26 ms sd 4.36 p50 20.80 p95 26.82 p99 37.23 (n=50) | client RTT p50 30.3 ms
+granted_B  gateway total mean 23.15 ms sd 3.29 p50 23.01 p95 28.59 p99 30.57 (n=50) | client RTT p50 30.0 ms
+denied_A   gateway total mean 4.66 ms sd 0.85 p50 4.37 p95 5.99 p99 8.44 (n=50) | client RTT p50 14.5 ms
+denied_B   gateway total mean 4.71 ms sd 1.11 p50 4.34 p95 7.56 p99 9.28 (n=50) | client RTT p50 13.7 ms
+
+Scenarios: 11/11 passed
+
+Saved results\v2\e6_fhir_e2e.json
+C=1: signing 200 requests... 39 req/s, p50 28.2 ms, p99 38.7 ms, errors 0, codes {"200":160,"403":40}
+C=10: signing 200 requests... 180 req/s, p50 53.0 ms, p99 117.5 ms, errors 0, codes {"200":160,"403":40}
+C=25: signing 200 requests... 177 req/s, p50 147.0 ms, p99 297.1 ms, errors 0, codes {"200":160,"403":40}
+C=50: signing 200 requests... 205 req/s, p50 271.8 ms, p99 427.4 ms, errors 0, codes {"200":160,"403":40}
+
+Saved results\v2\e8_load.json
+{
+  "served": 1414,
+  "loggedOnChain": 864,
+  "completeness": 0.611032531824611,
+  "missing": 550,
+  "mismatched": 0,
+  "duplicates": 0,
+  "staleAllows": 333,
+  "unknownOnChain": 464
+}
+
+Audit completeness: 61.10% (864/1414)
+==== run finished 18/12/2026 21:40:39.63 ==== 

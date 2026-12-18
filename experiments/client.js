@@ -78,7 +78,7 @@ async function ensureRecord(mc, docId) {
   try {
     await mc.getRecord(recordId);
   } catch {
-    await (await mc.addRecord(recordId, ethers.sha256(ethers.toUtf8Bytes(docId)), `bafy-${docId}`)).wait(1);
+    await (await L.sendWithRetry(() => mc.addRecord(recordId, ethers.sha256(ethers.toUtf8Bytes(docId)), `bafy-${docId}`))).wait(1);
   }
   return recordId;
 }

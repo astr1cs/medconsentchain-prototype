@@ -22,9 +22,21 @@ async function put(base, path, body) {
   return r.json();
 }
 
+async function waitUp(name, base, timeoutMs = 240000) {
+  const t0 = Date.now();
+  for (;;) {
+    try {
+      const r = await fetch(`${base}/metadata`);
+      if (r.ok) return;
+    } catch { /* still starting */ }
+    if (Date.now() - t0 > timeoutMs) throw new Error(`HAPI ${name} not reachable at ${base}`);
+    console.log(`waiting for HAPI ${name}...`);
+    await new Promise((r) => setTimeout(r, 5000));
+  }
+}
+
 async function seed(name, base) {
-  const meta = await fetch(`${base}/metadata`);
-  if (!meta.ok) throw new Error(`HAPI ${name} not reachable at ${base}`);
+  await waitUp(name, base);
   await put(base, '/Patient/patient-001', {
     resourceType: 'Patient', id: 'patient-001',
     identifier: [{ system: 'https://medconsentchain.io/patient', value: 'patient-001' }],

@@ -75,7 +75,7 @@ async function main() {
 
   const granted = ethers.Wallet.createRandom();
   const denied  = ethers.Wallet.createRandom();
-  await (await mc.grantPermission(recordId, granted.address, 3600, C.WRAPPED)).wait(1);
+  await (await L.sendWithRetry(() => mc.grantPermission(recordId, granted.address, 3600, C.WRAPPED))).wait(1);
 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'e4-audit-'));
   const counter = { injected: 0 };
