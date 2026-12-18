@@ -7,7 +7,10 @@
     "test": "npx hardhat test",
     "compile": "npx hardhat compile",
     "deploy": "npx hardhat run scripts/deploy.js --network sepolia",
-    "trials": "node scripts/runTrialsDirect.js"
+    "test:docker": "docker run --rm -v \"%cd%:/app\" -v /app/node_modules -w /app node:22 sh -c \"npm ci --no-audit --no-fund && npx hardhat test\"",
+    "gateway": "node fhir/fhir_gateway.js",
+    "reconcile": "node scripts/reconcile_audit.js",
+    "hapi:up": "docker compose up -d"
   },
   "keywords": [
     "blockchain",
